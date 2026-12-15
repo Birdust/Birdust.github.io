@@ -1,6 +1,6 @@
 /* Dust: archie 위에 얹는 Boring × CRT 스타일.
    - Boring: 흰 배경, 검은 글자, 파란 밑줄 링크 (90년대 웹 기본값)
-   - Not boring: html[data-mode="crt"] 일 때 녹색 형광 + 주사선 */
+   - Not boring: html[data-mode="crt"] 일 때 어두운 화면 + 형광 초록 제목 + 주사선 */
 @import url("https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap");
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 
@@ -190,9 +190,9 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 /* ---------- Not boring: CRT ---------- */
 html[data-mode="crt"] {
   --color-background: #0a0f0b;
-  --color-text: #8cff9e;
-  --color-text-muted: #86e695;
-  --color-text-meta: #86e695;
+  --color-text: #e6e8e6;        /* 본문은 흰색 계열(초록 글자는 오래 읽기 힘들다) */
+  --color-text-muted: #a9b1aa;
+  --color-text-meta: #a9b1aa;
   --color-primary: #ffb547;
   --color-primary-hover: #ffb547;
   --color-border: #2f6b3a;
@@ -200,14 +200,20 @@ html[data-mode="crt"] {
   --color-background-pre: #272822;
   --color-background-toc: #122017;
   --link: #ffb547;
-  --ink: #8cff9e;
+  --ink: #e6e8e6;
   --rule: #2f6b3a;
-  --muted: #86e695;
+  --muted: #a9b1aa;
+  --phosphor: #8cff9e;          /* 제목에만 쓰는 형광 초록 */
   --btn: #0a0f0b;
   --glow: 0 0 3px rgba(140, 255, 158, 0.35);
   background: #0a0f0b;
 }
-html[data-mode="crt"] body { color: var(--color-text); text-shadow: var(--glow); }
+html[data-mode="crt"] body { color: var(--color-text); }
+/* 형광 초록과 번짐은 제목에만 */
+html[data-mode="crt"] :is(h1, h2, h3, h4, h5, h6, .home-title, .section-label, .topbar .brand, header .main a) {
+  color: var(--phosphor);
+  text-shadow: var(--glow);
+}
 html[data-mode="crt"] pre { text-shadow: none; }
 html[data-mode="crt"] body::after {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 10;
