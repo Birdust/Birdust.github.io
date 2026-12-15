@@ -37,7 +37,7 @@ summaryLength = 40
   topUpdates = 5
 
   # 메인에 섹션으로 보여 줄 카테고리 (front matter의 categories 값과 같아야 한다)
-  categories = ["Backend", "Database", "DevOps", "AI·LLM", "Embedded", "Debugging"]
+  categories = ["Dev", "Notes", "Daily"]
 
 [[params.social]]
   name = "GitHub"

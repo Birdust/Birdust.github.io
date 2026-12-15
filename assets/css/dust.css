@@ -148,8 +148,8 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 html[data-mode="crt"] {
   --color-background: #0a0f0b;
   --color-text: #8cff9e;
-  --color-text-muted: #6fcf80;
-  --color-text-meta: #6fcf80;
+  --color-text-muted: #86e695;
+  --color-text-meta: #86e695;
   --color-primary: #ffb547;
   --color-primary-hover: #ffb547;
   --color-border: #2f6b3a;
@@ -159,17 +159,17 @@ html[data-mode="crt"] {
   --link: #ffb547;
   --ink: #8cff9e;
   --rule: #2f6b3a;
-  --muted: #6fcf80;
+  --muted: #86e695;
   --btn: #0a0f0b;
-  --glow: 0 0 6px rgba(140, 255, 158, 0.45);
+  --glow: 0 0 3px rgba(140, 255, 158, 0.35);
   background: #0a0f0b;
 }
 html[data-mode="crt"] body { color: var(--color-text); text-shadow: var(--glow); }
 html[data-mode="crt"] pre { text-shadow: none; }
 html[data-mode="crt"] body::after {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 10;
-  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.28) 3px, transparent 4px);
-  box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.85);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.12) 3px, transparent 4px);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.25);
 }
 
 /* ---------- 좁은 화면 ---------- */
