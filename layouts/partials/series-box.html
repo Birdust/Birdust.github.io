@@ -1,0 +1,15 @@
+{{- /* 글이 시리즈에 속하면, 같은 시리즈 글을 날짜순으로 보여 준다. 지금 글은 굵게. */ -}}
+{{- $cur := . -}}
+{{- range .GetTerms "series" }}
+{{- $pages := .Pages.ByDate }}
+{{- $idx := 0 }}
+{{- range $i, $p := $pages }}{{ if eq $p.RelPermalink $cur.RelPermalink }}{{ $idx = add $i 1 }}{{ end }}{{ end }}
+<nav class="series-box" aria-label="시리즈">
+  <div class="series-head">시리즈 <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> <span class="muted">({{ $idx }}/{{ len $pages }})</span></div>
+  <ol>
+    {{- range $pages }}
+    <li>{{ if eq .RelPermalink $cur.RelPermalink }}<strong aria-current="page">{{ .Title }}</strong>{{ else }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</li>
+    {{- end }}
+  </ol>
+</nav>
+{{- end }}
