@@ -12,6 +12,7 @@
         <div class="title">
           <h1 class="title">{{ .Title }}</h1>
           {{- if eq .Section "posts" }}
+          {{- with .Description }}<p class="subtitle">{{ . }}</p>{{ end }}
           <div class="meta">Posted on {{ .Date.Format "Jan 2, 2006" }} · 읽는 데 {{ .ReadingTime }}분{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}</div>
           {{- end }}
         </div>

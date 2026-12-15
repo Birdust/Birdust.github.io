@@ -1,10 +1,13 @@
 /* Dust: archie 위에 얹는 Boring × CRT 스타일.
    - Boring: 흰 배경, 검은 글자, 파란 밑줄 링크 (90년대 웹 기본값)
-   - Not boring: html[data-mode="crt"] 일 때 녹색 형광 + 주사선 */
+   - Not boring: html[data-mode="crt"] 일 때 어두운 화면 + 형광 초록 제목 + 주사선 */
 @import url("https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 
 :root {
   --mono: "Roboto Mono", "Nanum Gothic Coding", ui-monospace, monospace;
+  /* 글 본문용: 긴 한글 문장은 고정폭보다 비례 글꼴이 잘 읽힌다 */
+  --read: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --link: #0000ee;
   --ink: #000000;
   --rule: #000000;
@@ -89,7 +92,7 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 
 .home-layout {
   display: flex; flex-wrap: wrap; gap: 40px;
-  max-width: 1240px; padding: 28px 32px 0;
+  box-sizing: border-box; width: 100%; padding: 28px 32px 0;  /* 넓은 화면도 끝까지 채운다 */
 }
 .sidebar { flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 20px; }
 .home-title { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 400; }
@@ -108,7 +111,9 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
   display: flex; justify-content: space-between; gap: 12px;
   border-bottom: 1px solid var(--rule); padding-bottom: 6px; margin-bottom: 16px;
 }
-.card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px; }
+.card-grid {  /* 화면 폭에 맞춰 칸 수가 늘어난다(1280px 2열, 1440px 2~3열, 1920px 4열) */
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 28px 36px;
+}
 .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .card p { margin: 0; }
 
@@ -121,11 +126,32 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 }
 .snippet pre code[class*="language-"]::before { display: none; }
 
+/* 사이드바 화면보호기: 4:3 검은 화면 + 튕겨 다니는 로고 + 아래 Welcome! 링크 */
+.screensaver { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; width: 160px; }
+.home .screensaver a.ss-screen {
+  position: relative; display: block; width: 160px; height: 120px; overflow: hidden;
+  background: #000; border: 1px solid var(--ink); text-decoration: none;
+}
+.home .screensaver a.ss-screen:hover { background: #000; }
+.ss-logo {
+  position: absolute; left: 0; top: 0; display: block; color: #0000ee; will-change: transform;
+  width: 48px; height: 36px; max-width: none; max-height: none; max-inline-size: none; max-block-size: none;
+}
+.screensaver figcaption { text-align: center; }
+
+/* 터미널식 하단 줄: 끝의 커서가 깜빡인다 */
+.term-footer { font-size: 13px; }
+.prompt { color: var(--muted); }
+.cursor { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
 .home .dust-footer { margin: 12px 0 40px; }
 
 /* ---------- 글 페이지 ---------- */
 .crumbs { font-size: 13px; margin-top: 1.5rem; }
 .crumbs + .title h1 { margin-top: 0.4em; }
+.title .subtitle { margin: 0.4em 0 0; color: var(--color-text-muted); }
 .post-foot { border-top: 1px solid var(--color-text); margin-top: 3rem; padding-top: 1rem; font-size: 14px; }
 .post-foot .tags { margin: 0.25rem 0 1rem; }
 .post-foot .tags { gap: 4px 16px; }
@@ -138,6 +164,23 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
   padding: 0.75rem 1rem; color: inherit;
 }
 
+/* 글 본문 가독성: 제목·코드·메뉴는 고정폭 그대로, 읽는 문장만 비례 글꼴로 크게·넓게 */
+.body { max-width: 720px; }
+.body p, .body li, .body td, .body th, .body blockquote, .title .subtitle {
+  font-family: var(--read);
+  font-size: 17px;
+  line-height: 1.8;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+.body p { margin-block: 0 1.1em; }
+.body li { margin-bottom: 0.3em; }
+.body blockquote { font-style: normal; }          /* 한글 기울임꼴은 글자를 억지로 눕혀 읽기 힘들다 */
+.body blockquote p { margin: 0; }
+.body code { font-size: 0.88em; }
+.body pre code { font-size: 14px; }
+.body h2 { margin-top: 2.4em; }
+
 .dust-footer {
   display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center;
   border-top: 1px solid var(--rule); padding: 12px 0 0; margin-top: 2rem;
@@ -147,9 +190,9 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 /* ---------- Not boring: CRT ---------- */
 html[data-mode="crt"] {
   --color-background: #0a0f0b;
-  --color-text: #8cff9e;
-  --color-text-muted: #86e695;
-  --color-text-meta: #86e695;
+  --color-text: #e6e8e6;        /* 본문은 흰색 계열(초록 글자는 오래 읽기 힘들다) */
+  --color-text-muted: #a9b1aa;
+  --color-text-meta: #a9b1aa;
   --color-primary: #ffb547;
   --color-primary-hover: #ffb547;
   --color-border: #2f6b3a;
@@ -157,14 +200,20 @@ html[data-mode="crt"] {
   --color-background-pre: #272822;
   --color-background-toc: #122017;
   --link: #ffb547;
-  --ink: #8cff9e;
+  --ink: #e6e8e6;
   --rule: #2f6b3a;
-  --muted: #86e695;
+  --muted: #a9b1aa;
+  --phosphor: #8cff9e;          /* 제목에만 쓰는 형광 초록 */
   --btn: #0a0f0b;
   --glow: 0 0 3px rgba(140, 255, 158, 0.35);
   background: #0a0f0b;
 }
-html[data-mode="crt"] body { color: var(--color-text); text-shadow: var(--glow); }
+html[data-mode="crt"] body { color: var(--color-text); }
+/* 형광 초록과 번짐은 제목에만 */
+html[data-mode="crt"] :is(h1, h2, h3, h4, h5, h6, .home-title, .section-label, .topbar .brand, header .main a) {
+  color: var(--phosphor);
+  text-shadow: var(--glow);
+}
 html[data-mode="crt"] pre { text-shadow: none; }
 html[data-mode="crt"] body::after {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 10;
