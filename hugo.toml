@@ -21,6 +21,9 @@ summaryLength = 40
     guessSyntax = true
   [markup.goldmark.renderer]
     unsafe = false
+  [markup.goldmark.extensions]
+    # 한국어 글에서 범위를 나타내는 "2~5초" 같은 물결표가 취소선으로 바뀌지 않게 끈다
+    strikethrough = false
 
 [params]
   # archie 기본 다크 모드는 끄고, Boring / Not boring(CRT) 토글을 직접 둔다.
