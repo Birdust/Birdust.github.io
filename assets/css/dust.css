@@ -2,9 +2,12 @@
    - Boring: 흰 배경, 검은 글자, 파란 밑줄 링크 (90년대 웹 기본값)
    - Not boring: html[data-mode="crt"] 일 때 녹색 형광 + 주사선 */
 @import url("https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 
 :root {
   --mono: "Roboto Mono", "Nanum Gothic Coding", ui-monospace, monospace;
+  /* 글 본문용: 긴 한글 문장은 고정폭보다 비례 글꼴이 잘 읽힌다 */
+  --read: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --link: #0000ee;
   --ink: #000000;
   --rule: #000000;
@@ -146,6 +149,7 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 /* ---------- 글 페이지 ---------- */
 .crumbs { font-size: 13px; margin-top: 1.5rem; }
 .crumbs + .title h1 { margin-top: 0.4em; }
+.title .subtitle { margin: 0.4em 0 0; color: var(--color-text-muted); }
 .post-foot { border-top: 1px solid var(--color-text); margin-top: 3rem; padding-top: 1rem; font-size: 14px; }
 .post-foot .tags { margin: 0.25rem 0 1rem; }
 .post-foot .tags { gap: 4px 16px; }
@@ -157,6 +161,23 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
   border: 1px solid var(--color-text); box-shadow: 3px 3px 0 var(--color-text);
   padding: 0.75rem 1rem; color: inherit;
 }
+
+/* 글 본문 가독성: 제목·코드·메뉴는 고정폭 그대로, 읽는 문장만 비례 글꼴로 크게·넓게 */
+.body { max-width: 720px; }
+.body p, .body li, .body td, .body th, .body blockquote, .title .subtitle {
+  font-family: var(--read);
+  font-size: 17px;
+  line-height: 1.8;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+.body p { margin-block: 0 1.1em; }
+.body li { margin-bottom: 0.3em; }
+.body blockquote { font-style: normal; }          /* 한글 기울임꼴은 글자를 억지로 눕혀 읽기 힘들다 */
+.body blockquote p { margin: 0; }
+.body code { font-size: 0.88em; }
+.body pre code { font-size: 14px; }
+.body h2 { margin-top: 2.4em; }
 
 .dust-footer {
   display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center;

@@ -18,7 +18,7 @@
   <div class="home-layout">
     <aside class="sidebar">
       <h1 class="home-title">{{ delimit site.Params.homeTitle "<br>" | safeHTML }}</h1>
-      <p class="tagline">{{ site.Params.tagline }}</p>
+      {{- with site.Params.tagline }}<p class="tagline">{{ . }}</p>{{ end }}
 
       {{ partial "mode-toggle.html" "stacked" }}
 
