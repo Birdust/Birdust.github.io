@@ -31,13 +31,18 @@ summaryLength = 40
   customJS = ["js/mode.js"]
 
   # 메인 사이드바
-  homeTitle = ["Dust의", "Boring", "Log"]
-  tagline = "새로운 건 없고, 고친 건 많음."
+  homeTitle = ["Blog"]
+  tagline = ""  # 사이드바 제목 아래 한 줄 문구. 비우면 숨긴다
   email = "djswl0922@gmail.com"
   topUpdates = 5
 
   # 메인에 섹션으로 보여 줄 카테고리 (front matter의 categories 값과 같아야 한다)
-  categories = ["Dev", "Notes", "Daily"]
+  categories = ["Dev", "Algorithm", "Troubleshooting", "Review", "Daily"]
+
+  # 사이드바 화면보호기(튕겨 다니는 로고). 이 블록을 지우면 숨겨진다.
+  [params.screensaver]
+    text = "DUST"
+    caption = "Welcome!"
 
 [[params.social]]
   name = "GitHub"
