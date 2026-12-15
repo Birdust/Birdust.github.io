@@ -157,6 +157,27 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 .crumbs + .title h1 { margin-top: 0.4em; }
 .title .subtitle { margin: 0.4em 0 0; color: var(--color-text-muted); }
 
+/* 오른쪽 목차: 넓은 화면(1360px 이상)에서만 본문 오른쪽 여백에 붙는다 */
+.toc-rail { display: none; }
+@media (min-width: 1360px) {
+  .toc-rail {
+    display: block; position: fixed; top: 96px;
+    left: calc(50% + 430px); width: 240px;
+    max-height: calc(100vh - 140px); overflow-y: auto;
+    border-left: 1px solid var(--rule); padding: 0 0 0 14px;
+    font-size: 13px; line-height: 1.5;
+  }
+  .toc-rail .toc-head { color: var(--muted); margin-bottom: 6px; }
+  .toc-rail ul { list-style: none; margin: 0; padding: 0; }
+  .toc-rail ul ul { padding-left: 12px; }
+  .toc-rail li { margin: 0 0 5px; text-indent: 0; }
+  .toc-rail li::before { content: none; }
+  .toc-rail a { color: var(--link); border: 0; text-decoration: none; }
+  .toc-rail a:hover { text-decoration: underline; background: none; color: var(--link); outline: 0; }
+  .toc-rail a.is-active { color: var(--color-background); background: var(--link); padding: 0 3px; }
+  .toc-rail .toc-top { display: inline-block; margin-top: 10px; color: var(--muted); }
+}
+
 /* 시리즈 목록 상자: 콜아웃과 같은 검은 테두리 + 그림자 */
 .series-box {
   display: block; border: 1px solid var(--color-text); box-shadow: 3px 3px 0 var(--color-text);
