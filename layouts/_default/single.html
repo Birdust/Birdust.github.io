@@ -1,0 +1,52 @@
+{{ define "main" }}
+<main>
+  <article>
+    <div class="post-container">
+      <div class="post-content">
+        {{- if eq .Section "posts" }}
+        <div class="crumbs">
+          <a href="{{ "/" | relURL }}">← [Home]</a>
+          {{- range .Params.categories }} / <a href="{{ printf "categories/%s/" (urlize .) | relURL }}">[{{ . }}]</a>{{ end }}
+        </div>
+        {{- end }}
+        <div class="title">
+          <h1 class="title">{{ .Title }}</h1>
+          {{- if eq .Section "posts" }}
+          <div class="meta">Posted on {{ .Date.Format "Jan 2, 2006" }} · 읽는 데 {{ .ReadingTime }}분{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}</div>
+          {{- end }}
+        </div>
+        {{ with .Params.tldr }}
+        <div class="tldr"><strong>tl;dr:</strong> {{ . }}</div>
+        {{ end }}
+        <section class="body">
+          {{ .Content }}
+        </section>
+
+        {{- if eq .Section "posts" }}
+        <div class="post-foot">
+          {{- with .Params.tags }}
+          <div>Tags</div>
+          <ul class="tags">
+            {{- range . }}
+            <li><a href="{{ printf "tags/%s/" (urlize .) | relURL }}">{{ . }}</a></li>
+            {{- end }}
+          </ul>
+          {{- end }}
+          <div class="prev-next">
+            {{- with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ else }}<span></span>{{ end }}
+            {{- with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}
+          </div>
+        </div>
+        {{- end }}
+      </div>
+
+      {{ if .Params.toc }}
+      <div class="toc">
+        <strong>Table of contents:</strong>
+        {{ .TableOfContents }}
+      </div>
+      {{ end }}
+    </div>
+  </article>
+</main>
+{{ end }}
