@@ -26,7 +26,7 @@ summaryLength = 40
     strikethrough = false
 
 [params]
-  # archie 기본 다크 모드는 끄고, Boring / Not boring(CRT) 토글을 직접 둔다.
+  # archie 기본 다크 모드는 끄고, Light / Dark(CRT) 토글을 직접 둔다.
   mode = "light"
   useCDN = false
   description = "Dust의 개발 기록"

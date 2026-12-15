@@ -3,7 +3,7 @@
 https://birdust.github.io
 
 Hugo + [archie](https://github.com/athul/archie) 테마로 만든 블로그입니다.
-메인은 90년대 웹처럼 단순한 레이아웃, 글 페이지는 archie 스타일이고, **Not boring**을 누르면 CRT 터미널 화면으로 바뀝니다.
+메인은 90년대 웹처럼 단순한 레이아웃, 글 페이지는 archie 스타일이고, **Dark**를 누르면 CRT 터미널 화면으로 바뀝니다.
 
 ## 로컬 실행
 
@@ -41,7 +41,7 @@ hugo new content posts/my-post.md
 | `layouts/_default/single.html` | 글 페이지 |
 | `layouts/partials/` | 상단 메뉴, 모드 토글, 푸터, 코드 조각 |
 | `assets/css/dust.css` | archie 위에 얹는 스타일과 CRT 모드 |
-| `static/js/mode.js` | Boring / Not boring 전환 (localStorage에 저장) |
+| `static/js/mode.js` | Light / Dark 화면 모드 전환 (localStorage에 저장) |
 | `assets/js/screensaver.js` | 사이드바 화면보호기(튕겨 다니는 로고). 글자는 `hugo.toml`의 `params.screensaver` |
 | `themes/archie` | 테마 (git 서브모듈, 직접 수정하지 않음) |
 
