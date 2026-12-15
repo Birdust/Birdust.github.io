@@ -1,7 +1,7 @@
 ---
 title: "블로그 메인 DVD 화면보호기 만들기"
 date: 2026-12-15T14:00:00+09:00
-draft: true
+draft: false
 categories: ["Dev"]
 tags: ["JavaScript", "애니메이션", "requestAnimationFrame"]
 description: "블로그 방문자 어항중독 고양이 만들기"
@@ -146,3 +146,5 @@ while (done < target) { step(s, W, H, opened); done++; }
 > 제 블로그도 사람들이 흥미를 가졌으면 하는 마음에 메인 페이지에 이런 로고를 넣어봤습니다.
 
 ![상자 속에서 어항을 바라보는 고양이와, 밤새 구경하느라 퀭해진 고양이 얼굴](aquarium-cat.webp)
+
+사진 출처: 인스타그램 @still_dawn
