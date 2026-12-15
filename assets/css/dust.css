@@ -133,15 +133,13 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
   background: #000; border: 1px solid var(--ink); text-decoration: none;
 }
 .home .screensaver a.ss-screen:hover { background: #000; }
-.home .screensaver a.ss-screen.ss-corner { animation: ss-flash 0.4s ease-out; }  /* 모서리에 정확히 닿았을 때 */
-@keyframes ss-flash { 0% { background: #fff; } 100% { background: #000; } }
 .ss-x, .ss-y { position: absolute; left: 0; top: 0; display: block; line-height: 0; will-change: transform; }
 .ss-logo {
   position: absolute; left: 0; top: 0; display: block; color: #0000ee; overflow: visible;
   width: 48px; height: 36px; max-width: none; max-height: none; max-inline-size: none; max-block-size: none;
-  opacity: 0; will-change: opacity;   /* 색깔별 로고 중 .on 하나만 보인다 */
+  opacity: 0; will-change: opacity;   /* 색깔별 로고 6장 중 하나만 보이게 스크립트가 투명도를 바꾼다 */
 }
-.ss-logo.on { opacity: 1; }
+.ss-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; will-change: opacity; }  /* 모서리 번쩍임 */
 .ss-screen > .ss-logo { opacity: 1; }  /* 스크립트가 돌기 전(감싸기 전)에도 보이게 */
 .screensaver figcaption { text-align: center; }
 
