@@ -1,0 +1,4 @@
+{{- /* 글 front matter의 snippet / snippetLang을 메인 카드용 코드 블록으로 렌더링한다. */ -}}
+{{- with .Params.snippet -}}
+<div class="snippet">{{ highlight . ($.Params.snippetLang | default "text") "" }}</div>
+{{- end -}}
