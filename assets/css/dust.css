@@ -11,6 +11,14 @@
   --muted: #555555;
   --btn: #efefef;
   --glow: none;
+
+  /* archie 강조색(빨강·보라)을 Boring 팔레트(파랑·검정)로 바꾼다 */
+  --color-primary: #0000ee;
+  --color-primary-hover: #0000ee;
+  --color-border: #000000;
+  --color-text: #000000;
+  --color-text-meta: #555555;
+  --color-text-muted: #555555;
 }
 
 html { font-family: var(--mono); }
@@ -18,7 +26,8 @@ p, .tldr { font-family: var(--mono); }
 body { margin: 0; }
 .content { padding-inline: 1.5rem; }
 
-/* ---------- 링크: 본문·메인은 파란 밑줄, 상단 메뉴는 archie 빨간 밑줄 유지 ---------- */
+/* ---------- 링크: 메인·글 페이지 모두 파란 밑줄 ---------- */
+header nav a,
 .home a,
 .body a,
 .crumbs a,
@@ -29,6 +38,7 @@ body { margin: 0; }
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+header nav a:hover,
 .home a:hover,
 .body a:hover,
 .crumbs a:hover,
@@ -38,6 +48,9 @@ body { margin: 0; }
   color: var(--color-background);
   outline: 0;
 }
+
+header .main a { border: 0; color: var(--color-text); }
+header .main a:hover { background: none; color: var(--link); outline: 0; }
 
 .muted { color: var(--muted); }
 .sr-only {
