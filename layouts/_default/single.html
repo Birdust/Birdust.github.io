@@ -42,12 +42,15 @@
         {{- end }}
       </div>
 
-      {{ if .Params.toc }}
-      <div class="toc">
-        <strong>Table of contents:</strong>
+      {{- /* 넓은 화면에서만 본문 오른쪽에 붙는 목차. 제목(##/###)이 3개 이상인 글에만 */}}
+      {{- if and (eq .Section "posts") (ge (len (findRE "<h[23][ >]" .Content)) 3) }}
+      <aside class="toc-rail" aria-label="목차">
+        <div class="toc-head">목차</div>
         {{ .TableOfContents }}
-      </div>
-      {{ end }}
+        <a class="toc-top" href="#">↑ 맨 위로</a>
+      </aside>
+      {{- with resources.Get "js/toc.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}
+      {{- end }}
     </div>
   </article>
 </main>
