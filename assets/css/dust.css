@@ -121,6 +121,26 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 }
 .snippet pre code[class*="language-"]::before { display: none; }
 
+/* 사이드바 화면보호기: 4:3 검은 화면 + 튕겨 다니는 로고 + 아래 Welcome! 링크 */
+.screensaver { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; width: 160px; }
+.home .screensaver a.ss-screen {
+  position: relative; display: block; width: 160px; height: 120px; overflow: hidden;
+  background: #000; border: 1px solid var(--ink); text-decoration: none;
+}
+.home .screensaver a.ss-screen:hover { background: #000; }
+.ss-logo {
+  position: absolute; left: 0; top: 0; display: block; color: #0000ee; will-change: transform;
+  width: 48px; height: 36px; max-width: none; max-height: none; max-inline-size: none; max-block-size: none;
+}
+.screensaver figcaption { text-align: center; }
+
+/* 터미널식 하단 줄: 끝의 커서가 깜빡인다 */
+.term-footer { font-size: 13px; }
+.prompt { color: var(--muted); }
+.cursor { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
 .home .dust-footer { margin: 12px 0 40px; }
 
 /* ---------- 글 페이지 ---------- */

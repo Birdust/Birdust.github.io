@@ -42,6 +42,7 @@ hugo new content posts/my-post.md
 | `layouts/partials/` | 상단 메뉴, 모드 토글, 푸터, 코드 조각 |
 | `assets/css/dust.css` | archie 위에 얹는 스타일과 CRT 모드 |
 | `static/js/mode.js` | Boring / Not boring 전환 (localStorage에 저장) |
+| `static/js/screensaver.js` | 사이드바 화면보호기(튕겨 다니는 로고). 글자는 `hugo.toml`의 `params.screensaver` |
 | `themes/archie` | 테마 (git 서브모듈, 직접 수정하지 않음) |
 
 ## 배포
