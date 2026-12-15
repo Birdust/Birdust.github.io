@@ -1,0 +1,91 @@
+{{- /* 메인: baseof를 쓰지 않는 독립 템플릿. 왼쪽 사이드바 + 오른쪽 2단 섹션 레이아웃. */ -}}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale | default "ko" }}" id="top">
+{{- partial "header.html" . -}}
+<body class="home">
+  <div class="topbar">
+    <div class="brand"><strong>{{ site.Title }}</strong><span class="muted">{{ strings.TrimSuffix "/" (strings.TrimPrefix "https://" site.BaseURL) }}</span></div>
+    <nav class="bracket-nav" aria-label="사이트">
+      <a href="{{ "posts/" | relURL }}">[All posts]</a>
+      <a href="{{ "about/" | relURL }}">[About]</a>
+      {{- range site.Params.social }}
+      <a href="{{ .url }}">[{{ .name }}]</a>
+      {{- end }}
+      {{- with .OutputFormats.Get "rss" }}
+      <a href="{{ .RelPermalink }}">[RSS]</a>
+      {{- end }}
+    </nav>
+  </div>
+
+  <div class="home-layout">
+    <aside class="sidebar">
+      <h1 class="home-title">{{ delimit site.Params.homeTitle "<br>" | safeHTML }}</h1>
+      <p class="tagline">글 {{ len $posts }}편. {{ site.Params.tagline }}</p>
+
+      {{ partial "mode-toggle.html" "stacked" }}
+
+      <nav class="bracket-nav stacked" aria-label="카테고리">
+        {{- range site.Params.categories }}
+        {{- $n := len (where $posts "Params.categories" "intersect" (slice .)) }}
+        {{- if gt $n 0 }}
+        <a href="{{ printf "categories/%s/" (urlize .) | relURL }}">[{{ . }}]</a>
+        {{- end }}
+        {{- end }}
+        <a href="{{ "tags/" | relURL }}">&lt;Tags&gt;</a>
+      </nav>
+
+      <div class="sidebar-actions">
+        {{- with site.Params.email }}
+        <a href="mailto:{{ . }}" class="mail"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14"></rect><path d="M3 6l9 7 9-7"></path></svg>mail me</a>
+        {{- end }}
+        <button type="button" class="retro-btn" onclick="window.print()">⎙ Print</button>
+      </div>
+    </aside>
+
+    <main class="home-main">
+      <section>
+        <div class="section-label">Top updates</div>
+        {{- if $posts }}
+        <ul class="top-updates">
+          {{- range first (site.Params.topUpdates | default 5) $posts.ByDate.Reverse }}
+          <li>
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            <span class="muted">{{ .Date.Format "2006-01-02" }}{{ with .Params.categories }} · {{ index . 0 }}{{ end }}</span>
+          </li>
+          {{- end }}
+        </ul>
+        {{- else }}
+        <p class="muted">아직 글이 없습니다.</p>
+        {{- end }}
+      </section>
+
+      {{- range site.Params.categories }}
+      {{- $cat := . }}
+      {{- $items := where $posts "Params.categories" "intersect" (slice $cat) }}
+      {{- if $items }}
+      <section id="{{ urlize $cat }}">
+        <div class="section-label">
+          <span>{{ $cat }}</span>
+          {{- if gt (len $items) 6 }}
+          <a href="{{ printf "categories/%s/" (urlize $cat) | relURL }}">전체 {{ len $items }}편 →</a>
+          {{- end }}
+        </div>
+        <div class="card-grid">
+          {{- range first 6 $items.ByDate.Reverse }}
+          <article class="card">
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            <p>{{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 110 }}{{ end }}</p>
+            {{ partial "snippet.html" . }}
+          </article>
+          {{- end }}
+        </div>
+      </section>
+      {{- end }}
+      {{- end }}
+
+      {{ partial "footer.html" . }}
+    </main>
+  </div>
+</body>
+</html>
