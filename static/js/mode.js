@@ -1,4 +1,4 @@
-// Boring / Not boring(CRT) 화면 모드.
+// Light / Dark(CRT) 화면 모드. (저장값은 예전과 같은 "boring" / "crt"를 그대로 쓴다)
 // <head>에서 동기 실행되어 첫 페인트 전에 data-mode를 붙인다(깜빡임 방지).
 (function () {
   var KEY = "dust-mode";
