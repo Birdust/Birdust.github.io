@@ -1,7 +1,7 @@
 ---
 title: "마크다운 작성 예시"
 date: 2026-12-03T09:00:00+09:00
-categories: ["Notes"]
+categories: ["Review"]
 tags: ["example", "markdown"]
 description: "제목, 목록, 인용, 표, 링크가 이 테마에서 어떻게 보이는지 모아 둔 예시 글입니다."
 ---

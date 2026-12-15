@@ -12,18 +12,30 @@
       {{- range site.Params.social }}
       <a href="{{ .url }}">[{{ .name }}]</a>
       {{- end }}
-      {{- with .OutputFormats.Get "rss" }}
-      <a href="{{ .RelPermalink }}">[RSS]</a>
-      {{- end }}
     </nav>
   </div>
 
   <div class="home-layout">
     <aside class="sidebar">
       <h1 class="home-title">{{ delimit site.Params.homeTitle "<br>" | safeHTML }}</h1>
-      <p class="tagline">글 {{ len $posts }}편. {{ site.Params.tagline }}</p>
+      <p class="tagline">{{ site.Params.tagline }}</p>
 
       {{ partial "mode-toggle.html" "stacked" }}
+
+      {{- with site.Params.screensaver }}
+      {{- /* 옛날 DVD 플레이어 화면보호기처럼 로고가 튕겨 다닌다. 움직임은 js/screensaver.js */}}
+      <figure class="screensaver">
+        <a href="{{ "about/" | relURL }}" class="ss-screen" aria-label="{{ .caption | default "Welcome!" }} (About 페이지)">
+          <svg class="ss-logo" viewBox="0 0 96 72" width="48" height="36" aria-hidden="true">
+            <text x="48" y="38" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="currentColor">{{ .text | default "DUST" }}</text>
+            <ellipse cx="48" cy="56" rx="40" ry="9" fill="currentColor"></ellipse>
+            <ellipse cx="48" cy="56" rx="10" ry="3" fill="#000"></ellipse>
+          </svg>
+        </a>
+        <figcaption><a href="{{ "about/" | relURL }}">{{ .caption | default "Welcome!" }}</a></figcaption>
+      </figure>
+      <script src="{{ "js/screensaver.js" | relURL }}" defer></script>
+      {{- end }}
 
       <nav class="bracket-nav stacked" aria-label="카테고리">
         {{- range site.Params.categories }}
@@ -84,6 +96,9 @@
       {{- end }}
       {{- end }}
 
+      <div class="term-footer">
+        <span class="prompt">dust@blog:~$</span> 글 {{ len $posts }}편{{ with $posts.ByLastmod.Reverse }} · 마지막 수정 {{ (index . 0).Lastmod.Format "2006-01-02" }}{{ end }}<span class="cursor" aria-hidden="true">_</span>
+      </div>
       {{ partial "footer.html" . }}
     </main>
   </div>

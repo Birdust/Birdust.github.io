@@ -1,7 +1,7 @@
 ---
 title: "글 쓰는 법"
 date: 2026-12-07T09:00:00+09:00
-categories: ["Notes"]
+categories: ["Dev"]
 tags: ["example", "guide"]
 description: "front matter 항목과 새 글 만드는 방법을 정리한 예시 글입니다."
 snippetLang: "yaml"
