@@ -23,7 +23,7 @@
       {{ partial "mode-toggle.html" "stacked" }}
 
       {{- with site.Params.screensaver }}
-      {{- /* 옛날 DVD 플레이어 화면보호기처럼 로고가 튕겨 다닌다. 움직임은 js/screensaver.js */}}
+      {{- /* 옛날 DVD 플레이어 화면보호기처럼 로고가 튕겨 다닌다. 움직임은 assets/js/screensaver.js */}}
       <figure class="screensaver">
         <a href="{{ "about/" | relURL }}" class="ss-screen" aria-label="{{ .caption | default "Welcome!" }} (About 페이지)">
           <svg class="ss-logo" viewBox="0 0 96 72" width="48" height="36" aria-hidden="true">
@@ -34,7 +34,7 @@
         </a>
         <figcaption><a href="{{ "about/" | relURL }}">{{ .caption | default "Welcome!" }}</a></figcaption>
       </figure>
-      <script src="{{ "js/screensaver.js" | relURL }}" defer></script>
+      {{- with resources.Get "js/screensaver.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}
       {{- end }}
 
       <nav class="bracket-nav stacked" aria-label="카테고리">
