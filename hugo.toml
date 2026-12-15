@@ -13,6 +13,7 @@ summaryLength = 40
 [taxonomies]
   category = "categories"
   tag = "tags"
+  series = "series"   # 여러 편으로 이어지는 글 묶음. 글 머리말에 series: ["시리즈 이름"]
 
 [markup]
   [markup.highlight]

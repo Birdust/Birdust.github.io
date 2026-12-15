@@ -156,6 +156,16 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 .crumbs { font-size: 13px; margin-top: 1.5rem; }
 .crumbs + .title h1 { margin-top: 0.4em; }
 .title .subtitle { margin: 0.4em 0 0; color: var(--color-text-muted); }
+
+/* 시리즈 목록 상자: 콜아웃과 같은 검은 테두리 + 그림자 */
+.series-box {
+  display: block; border: 1px solid var(--color-text); box-shadow: 3px 3px 0 var(--color-text);
+  padding: 0.6rem 1rem; margin: 1.2rem 0 0; font-size: 14px;
+}
+.series-box ol { margin: 0.4rem 0 0; padding-left: 1.4rem; }
+.series-box li { margin: 0.15rem 0; text-indent: 0; }
+.series-box li::before { content: none; }
+.series-box a { color: var(--link); border: 0; text-decoration: underline; text-underline-offset: 2px; }
 .post-foot { border-top: 1px solid var(--color-text); margin-top: 3rem; padding-top: 1rem; font-size: 14px; }
 .post-foot .tags { margin: 0.25rem 0 1rem; }
 .post-foot .tags { gap: 4px 16px; }

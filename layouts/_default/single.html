@@ -16,6 +16,7 @@
           <div class="meta">Posted on {{ .Date.Format "Jan 2, 2006" }} · 읽는 데 {{ .ReadingTime }}분{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}</div>
           {{- end }}
         </div>
+        {{- if eq .Section "posts" }}{{ partial "series-box.html" . }}{{ end }}
         {{ with .Params.tldr }}
         <div class="tldr"><strong>tl;dr:</strong> {{ . }}</div>
         {{ end }}
