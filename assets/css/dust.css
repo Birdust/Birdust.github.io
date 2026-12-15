@@ -92,7 +92,7 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 
 .home-layout {
   display: flex; flex-wrap: wrap; gap: 40px;
-  max-width: 1240px; padding: 28px 32px 0;
+  box-sizing: border-box; width: 100%; padding: 28px 32px 0;  /* 넓은 화면도 끝까지 채운다 */
 }
 .sidebar { flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 20px; }
 .home-title { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 400; }
@@ -111,7 +111,9 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
   display: flex; justify-content: space-between; gap: 12px;
   border-bottom: 1px solid var(--rule); padding-bottom: 6px; margin-bottom: 16px;
 }
-.card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px; }
+.card-grid {  /* 화면 폭에 맞춰 칸 수가 늘어난다(1280px 2열, 1440px 2~3열, 1920px 4열) */
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 28px 36px;
+}
 .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .card p { margin: 0; }
 
