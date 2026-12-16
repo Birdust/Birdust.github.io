@@ -115,6 +115,9 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 28px 36px;
 }
 .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* 메인 글 카드: 얇은 파란 테두리로 감싸고 카드 어디를 눌러도 글로 간다(제목 링크를 카드 전체로 늘림) */
+.home .card { position: relative; border: 1px solid var(--link); padding: 14px 16px 16px; }
+.home .card > a:first-child::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .card p { margin: 0; }
 
 /* 메인 카드의 코드 조각: monokai + Boring 박스 그림자 */
