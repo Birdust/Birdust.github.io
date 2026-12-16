@@ -4,6 +4,7 @@
 
 | 문서 | 내용 |
 |---|---|
+| `HANDOFF.md` | **가장 먼저 읽는다.** 지금 상태 / 새 세션 시작 방법 / 다음 할 일 |
 | `WRITING_GUIDE.md` | 글 지침. 문체 규칙 / 제목과 머리말 / 그림 / 사실 확인 / 고치는 절차 |
 | `notes/<시리즈>.md` | 시리즈별 메모. 이름 바꾼 대응표 / 수치 출처 / 남은 수정 목록 |
 | `README.md` | 로컬 실행 / 구조 / 배포 |
@@ -44,7 +45,7 @@ hugo server -D --port 1313 --disableFastRender
 
 | 날짜 | 브랜치 | 상태 |
 |---|---|---|
-| 2026-12-16 | `post/index-series-edit` | 인덱스 시리즈 1~3편 교정 중. 문체 정리 / 그림 전부 Excalidraw로 다시 그림 / 남은 수정은 `notes/index-series.md` |
+| 2026-12-16 | `post/index-series-edit` | 인덱스 시리즈 1~3편 교정 중. 자세한 상태와 다음 할 일은 `HANDOFF.md` |
 | 2026-12-16 | `main` | PR #9 목차 / PR #10 DVD 문장 삭제 머지 완료. 브랜치 정리 완료 |
 
 그림 작업은 `WRITING_GUIDE.md` 5장을 따릅니다. 그림 원본은 `figures/` 내보내기 도구는 `tools/excalidraw/`에 있습니다.

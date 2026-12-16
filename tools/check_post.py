@@ -18,6 +18,7 @@ COMMA = re.compile(r"[,，]")
 MIDDOT = re.compile(r"[·・]")
 THOUSANDS = re.compile(r"\d,\d{3}")
 FORWARD = re.compile(r"\d편에서\s*(다시|직접|자세히)|다음 편에서|뒤에서 다시")
+BOLD_BREAK = re.compile(r"[)\]\.!?:]\*\*[가-힣A-Za-z0-9]")  # 굵게를 닫는 ** 앞이 문장부호이고 뒤에 글자가 붙으면 굵게가 안 된다
 CTID = re.compile(r"\(\d+,\d+\)")  # 행 위치 표기 (페이지,칸). PostgreSQL ctid 형식이라 쉼표를 그대로 둔다
 
 
@@ -57,6 +58,8 @@ def check_markdown(path: Path):
         for name, rx in (("따옴표", QUOTES), ("쉼표", COMMA), ("가운뎃점", MIDDOT), ("천 단위 쉼표", THOUSANDS)):
             if rx.search(text):
                 issues.append((no, name, line))
+        if BOLD_BREAK.search(line):
+            issues.append((no, "굵게 깨짐 (닫는 ** 앞 문장부호 + 뒤 글자)", line))
         if FORWARD.search(text):
             issues.append((no, "다른 편 예고", line))
     return issues
