@@ -1,10 +1,10 @@
 """'블로그 메인 DVD 화면보호기 만들기' 글에 넣는 그림 두 개를 만든다.
 
-1. judder.webp : 덜컹거리던 예전 움직임(프레임당 소수 px)과 고친 움직임(프레임당 1px) 비교
+1. judder.webp : 프레임당 0.8px과 1px 움직임 비교
 2. corner.webp : 로고가 모서리에 닿는 순간 화면이 번쩍이는 장면
 
 움직이는 그림은 브라우저에서 프레임 간격 20ms(50fps)가 사실상 최소라, 실제 화면(60fps)과 같은 비율이 되도록
-'예전' 쪽은 프레임당 0.8px(= 40px/s를 50fps로), '고친' 쪽은 프레임당 1px로 재현한다.
+왼쪽은 프레임당 0.8px(= 40px/s를 50fps로), 오른쪽은 프레임당 1px로 재현한다.
 
 사용법: python3 tools/make_dvd_post_images.py content/posts/dvd-screensaver
 """
@@ -63,7 +63,7 @@ def bounce(pos, rng):
 
 
 def judder_gif(path, seconds=4):
-    """위: 예전(프레임당 0.8px, 화면에는 반올림되어 1·1·1·1·0px). 아래: 고친 뒤(프레임당 1px)."""
+    """왼쪽: 프레임당 0.8px(화면에는 반올림되어 1·1·1·1·0px). 오른쪽: 프레임당 1px."""
     font = ImageFont.truetype(LABEL_FONT, 22)
     frames = []
     n = seconds * 1000 // FPS_MS
@@ -71,7 +71,7 @@ def judder_gif(path, seconds=4):
     for f in range(n):
         canvas = Image.new("RGB", (sw * 2 + 60, sh + 50), (255, 255, 255))
         d = ImageDraw.Draw(canvas)
-        for k, (label, per_frame) in enumerate([("예전: 프레임당 0.8px", 0.8), ("고친 뒤: 프레임당 1px", 1.0)]):
+        for k, (label, per_frame) in enumerate([("0.8px", 0.8), ("1px", 1.0)]):
             dist = 20 + f * per_frame
             x, y = round(bounce(dist, W)), round(bounce(dist + 30, H))
             ci = (int((dist) // W) + int((dist + 30) // H)) % len(COLORS)
