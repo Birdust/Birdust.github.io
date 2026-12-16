@@ -1,0 +1,9 @@
+{
+  "name": "dust-excalidraw-export",
+  "private": true,
+  "type": "module",
+  "description": "figures/ 의 Excalidraw 그림 원본을 SVG로 내보낸다",
+  "dependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}
