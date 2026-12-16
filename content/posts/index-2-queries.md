@@ -2,7 +2,7 @@
 title: "인덱스 바닥까지 긁어먹기 (2) 인덱스를 타는 쿼리와 못 타는 쿼리"
 date: 2026-12-15T19:10:00+09:00
 draft: true
-categories: ["Dev"]
+categories: ["Troubleshooting"]
 series: ["인덱스 바닥까지 긁어먹기"]
 tags: ["PostgreSQL", "인덱스", "실행계획", "sargable", "복합 인덱스"]
 description: "실행계획 읽기부터 sargable 조건과 복합 인덱스 순서까지"
