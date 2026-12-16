@@ -4,3 +4,7 @@ resources/_gen/
 .DS_Store
 .vscode/
 .idea/
+
+# Excalidraw 내보내기 도구 의존성
+tools/excalidraw/node_modules/
+tools/excalidraw/package-lock.json

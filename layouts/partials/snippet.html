@@ -1,4 +1,16 @@
-{{- /* 글 front matter의 snippet / snippetLang을 메인 카드용 코드 블록으로 렌더링한다. */ -}}
-{{- with .Params.snippet -}}
-<div class="snippet">{{ highlight . ($.Params.snippetLang | default "text") "" }}</div>
+{{- /* 메인 카드 아래 미리보기. 순서: front matter snippet(코드) → cover(그림) → 본문의 첫 그림. 셋 다 없으면 비운다. */ -}}
+{{- if .Params.snippet -}}
+<div class="snippet">{{ highlight .Params.snippet (.Params.snippetLang | default "text") "" }}</div>
+{{- else -}}
+{{- $src := .Params.cover -}}
+{{- if not $src -}}
+  {{- with findRE `<img[^>]+src="[^"]+"` .Content 1 -}}
+    {{- $src = replaceRE `^.*src="([^"]+)".*$` "$1" (index . 0) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $src -}}
+  {{- $url := . -}}
+  {{- if not (or (hasPrefix . "/") (hasPrefix . "http")) -}}{{- $url = printf "%s%s" $.RelPermalink . -}}{{- end -}}
+  <a class="card-cover" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ $url }}" alt="" loading="lazy"></a>
+{{- end -}}
 {{- end -}}
