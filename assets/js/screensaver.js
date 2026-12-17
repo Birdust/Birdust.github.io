@@ -234,9 +234,16 @@
       yEl.style.transform = "translateY(" + Math.round(b.H / 2) + "px)";
       logos.forEach(function (el, i) { el.style.opacity = i === 0 ? 1 : 0; });
     }
-    function apply() { (media && media.matches) ? stop() : play(); }
+    // 화면이 숨겨져 있으면(그래프 모드 등) 크기가 0이라 경로를 만들 수 없다. 보일 때 시작한다
+    var ready = false;
+    function apply() {
+      if (!screen.clientWidth || !screen.clientHeight) { ready = false; return; }
+      ready = true;
+      (media && media.matches) ? stop() : play();
+    }
 
     apply();
+    if (window.ResizeObserver) new ResizeObserver(function () { if (!ready) apply(); }).observe(screen);
     if (media) {
       if (media.addEventListener) media.addEventListener("change", apply);
       else if (media.addListener) media.addListener(apply);

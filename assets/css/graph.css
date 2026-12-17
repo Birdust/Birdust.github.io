@@ -1,0 +1,208 @@
+/* 그래프 모드: 메인 오른쪽 위 [Graph mode]로 켜는 두 번째 메인 화면.
+   - 켜지면 html[data-view="graph"]가 붙고, 기본 메인(.home-layout)을 숨기고 .gm을 보인다.
+   - 파란 바탕 + 왼쪽 세로 큰 제목 + 상자 칸 + 어두운 판 위의 그래프, 아래로 내리면 묶음별 글 목록.
+   - 색은 아래 변수로만 정한다. Dark(CRT) 모드면 초록 형광 쪽으로 바뀐다.
+   - 그래프 그림은 assets/js/graph.js가 캔버스에 그리고, 이 변수 값을 읽어 같은 색을 쓴다. */
+
+/* ---------- 토글 버튼: 기본 메인의 [대괄호] 링크와 같은 모양 ---------- */
+.view-toggle {
+  font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.view-toggle:hover { background: var(--link); color: var(--color-background); }
+.view-toggle .vt-box::before { content: "□ "; text-decoration: none; }
+.view-toggle[aria-pressed="true"] .vt-box::before { content: "■ "; }
+
+/* ---------- 켜고 끄기 ---------- */
+.gm { display: none; }
+html[data-view="graph"] .home-layout { display: none; }
+html[data-view="graph"] .gm { display: block; }
+
+html[data-view="graph"] {
+  --gm-bg: #0b21b8;               /* 바탕 파랑 */
+  --gm-panel: #01031c;            /* 그래프 판 */
+  --gm-ink: #ffffff;
+  --gm-dim: rgba(255, 255, 255, 0.62);
+  --gm-rule: rgba(255, 255, 255, 0.45);
+  --gm-card: rgba(255, 255, 255, 0.07);
+  --gm-card-hover: rgba(255, 255, 255, 0.14);
+  --gm-node: #7d8cff;             /* 노드와 선 */
+  --gm-hot: #8cffb8;              /* 마우스를 올린 노드와 그 선 */
+  --gm-title-font: var(--read);
+  background: var(--gm-bg);
+}
+/* 내려가면 섹션마다 바탕색이 바뀐다 (hero는 파랑, 카테고리마다 1~4번 색을 돌려 쓴다) */
+@property --gm-bg { syntax: "<color>"; inherits: true; initial-value: #0b21b8; }
+@property --gm-panel { syntax: "<color>"; inherits: true; initial-value: #01031c; }
+@property --gm-node { syntax: "<color>"; inherits: true; initial-value: #7d8cff; }
+html[data-view="graph"] { transition: --gm-bg 0.7s ease, --gm-panel 0.7s ease, --gm-node 0.7s ease; }
+html[data-view="graph"]:not([data-mode="crt"])[data-gm-tone="1"] { --gm-bg: #0d0e13; --gm-panel: #000000; --gm-node: #8d93ad; }
+html[data-view="graph"]:not([data-mode="crt"])[data-gm-tone="2"] { --gm-bg: #a3122f; --gm-panel: #1c0208; --gm-node: #ffb0bf; }
+html[data-view="graph"]:not([data-mode="crt"])[data-gm-tone="3"] { --gm-bg: #c2410c; --gm-panel: #1d0802; --gm-node: #ffd0bd; }
+html[data-view="graph"]:not([data-mode="crt"])[data-gm-tone="4"] { --gm-bg: #0f3d3a; --gm-panel: #010f0e; --gm-node: #7fe0d6; }
+
+html[data-view="graph"][data-mode="crt"] {
+  --gm-bg: #06140b;
+  --gm-panel: #010603;
+  --gm-ink: #e6e8e6;
+  --gm-dim: rgba(230, 232, 230, 0.6);
+  --gm-rule: rgba(140, 255, 158, 0.4);
+  --gm-card: rgba(140, 255, 158, 0.05);
+  --gm-card-hover: rgba(140, 255, 158, 0.11);
+  --gm-node: #5fd17a;
+  --gm-hot: #ffb547;
+}
+
+html[data-view="graph"] body.home { background: var(--gm-bg); color: var(--gm-ink); }
+html[data-view="graph"] .home a { color: var(--gm-ink); }
+html[data-view="graph"] .home a:hover { background: var(--gm-ink); color: var(--gm-bg); }
+
+/* 위 줄: 바탕 위에 흰 글자, 아래로 내려도 위에 붙어 있다 */
+html[data-view="graph"] .topbar {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--gm-bg); border-bottom-color: var(--gm-rule);
+}
+html[data-view="graph"] .topbar .brand strong,
+html[data-view="graph"][data-mode="crt"] .topbar .brand { color: var(--gm-ink); text-shadow: none; }
+html[data-view="graph"] .topbar .muted { color: var(--gm-dim); }
+html[data-view="graph"] .view-toggle { color: var(--gm-ink); }
+html[data-view="graph"] .view-toggle:hover { background: var(--gm-ink); color: var(--gm-bg); }
+
+/* ---------- 그래프 캔버스: 화면 전체에 붙어 있고 글 목록이 그 위로 지나간다 ---------- */
+.gm-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
+.gm-hero, .gm-body { position: relative; z-index: 1; }
+.gm-tip {
+  position: fixed; z-index: 6; pointer-events: none; max-width: 280px;
+  background: var(--gm-panel); color: var(--gm-ink); border: 1px solid var(--gm-hot);
+  padding: 6px 8px; font: 12px/1.45 var(--mono);
+}
+.gm-tip .gm-dim { display: block; }
+
+/* ---------- 첫 화면: 세로 제목 | 상자 칸 | 그래프 판 ---------- */
+.gm-hero {
+  display: grid; grid-template-columns: minmax(84px, 9vw) 250px minmax(0, 1fr); gap: 10px;
+  box-sizing: border-box; height: calc(100vh - 50px); min-height: 520px; padding: 10px;
+}
+.gm-wordmark {
+  display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: stretch; gap: 6px;
+  writing-mode: vertical-rl; transform: rotate(180deg); overflow: hidden;
+}
+.gm-word {
+  font-family: var(--gm-title-font); font-weight: 500; letter-spacing: -0.04em; line-height: 0.85;
+  font-size: min(9vw, 17vh); color: var(--gm-ink); white-space: nowrap;
+}
+.gm-sub { font: 11px/1 var(--mono); color: var(--gm-ink); white-space: nowrap; padding-block: 4px; }
+
+.gm-rail { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+.gm-box {
+  border: 1px solid var(--gm-rule); padding: 8px 10px; font: 12px/1.5 var(--mono); color: var(--gm-ink);
+}
+.gm-box p { margin: 0; }
+.gm .gm-label { font: 11px/1.4 var(--mono); color: var(--gm-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.gm .gm-dim { color: var(--gm-dim); }
+.gm-index ol { list-style: none; margin: 0; padding: 0; }
+.gm-index li { margin: 0; text-indent: 0; }
+.gm-index li::before { content: none; }
+.gm-index a { display: flex; justify-content: space-between; gap: 8px; text-decoration: none; padding: 1px 0; }
+.gm-num { font: 11px/1 var(--mono); color: var(--gm-dim); }
+.gm-index a:hover .gm-num { color: inherit; }
+.gm-stat { flex: 1 1 auto; display: flex; align-items: flex-end; min-height: 110px; }
+.gm-stat p { font-size: 15px; line-height: 1.45; }
+.gm-stat strong { font-family: var(--gm-title-font); font-weight: 500; font-size: 30px; letter-spacing: -0.02em; }
+.gm-latest a { text-decoration: none; }
+.gm-hint { margin-top: auto; }
+
+.gm-stage { position: relative; min-width: 0; min-height: 0; border: 1px solid transparent; }
+.gm-stage.is-hot { cursor: pointer; }
+.gm-stage-empty { position: absolute; left: 16px; bottom: 14px; font: 12px var(--mono); color: var(--gm-dim); }
+.gm.is-live .gm-stage-empty { display: none; }
+.gm:not(.is-live) .gm-stage { background: var(--gm-panel); }
+
+/* ---------- 아래: 왼쪽 따라오는 목차 + 묶음별 글 목록 ---------- */
+.gm-body {
+  display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px;
+  padding: 18vh 24px 0 16px;
+}
+.gm-side { position: sticky; top: 76px; align-self: start; font: 12px/1.5 var(--mono); }
+.gm-side ol { list-style: none; margin: 0; padding: 0; }
+.gm-side li { margin: 0 0 6px; text-indent: 0; }
+.gm-side li::before { content: none; }
+.gm-side a { display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: var(--gm-dim); }
+.gm-side a::after { content: ""; width: 5px; height: 5px; border: 1px solid currentColor; border-radius: 50%; }
+.gm-side a.is-on { color: var(--gm-ink); }
+.gm-side a.is-on::after { background: currentColor; }
+
+.gm-sections { max-width: 1040px; }
+.gm-section { padding-bottom: 32vh; scroll-margin-top: 60px; }
+.gm .gm-title {
+  display: flex; align-items: flex-start; gap: 14px; margin: 0 0 6vh;
+  font-family: var(--gm-title-font); font-weight: 500; letter-spacing: -0.04em; line-height: 1;
+  font-size: clamp(52px, 9vw, 132px); color: var(--gm-ink); text-shadow: none;
+}
+.gm .gm-title .gm-num { font-size: 13px; margin-top: 0.6em; letter-spacing: 0; }
+
+.gm-group { margin-bottom: 7vh; scroll-margin-top: 80px; }
+.gm-group-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+  border-top: 1px solid var(--gm-rule); padding-top: 8px; margin-bottom: 12px;
+  font: 14px/1.4 var(--mono);
+}
+.gm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 10px; }
+.gm-cards + .gm-cards { margin-top: 10px; }
+
+.gm-card {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px;
+  background: var(--gm-card); border: 1px solid var(--gm-rule); padding: 14px 14px 14px 22px;
+  backdrop-filter: blur(2px); transition: background-color 0.15s;
+}
+.gm-card:not(:has(.gm-card-img)) { grid-template-columns: minmax(0, 1fr); }
+.gm-card::before {  /* 왼쪽 위 작은 네모: 그래프의 글 노드와 같은 표시 */
+  content: ""; position: absolute; left: 8px; top: 20px; width: 5px; height: 5px;
+  border: 1px solid var(--gm-ink);
+}
+.gm-card:hover, .gm-card.is-hot { background: var(--gm-card-hover); }
+.gm-card:hover::before, .gm-card.is-hot::before { background: var(--gm-hot); border-color: var(--gm-hot); }
+.gm-card h3 { margin: 0 0 6px; font: 500 18px/1.4 var(--gm-title-font); letter-spacing: -0.01em; color: var(--gm-ink); text-shadow: none; }
+.gm-card h3::before { content: none; }
+.gm-card h3 a { text-decoration: none; }
+.gm-card h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }  /* 카드 어디를 눌러도 글로 */
+.gm-card p { margin: 0; font: 14px/1.6 var(--gm-title-font); color: var(--gm-dim); word-break: keep-all; }
+.gm-card .gm-meta { margin-top: 8px; font: 12px/1.4 var(--mono); }
+.gm-card .draft-label { border: 1px solid var(--gm-dim); padding: 0 4px; font-size: 10px; }
+.gm-card-img {
+  display: block; align-self: start; background: #fff; padding: 4px;
+  border: 1px solid var(--gm-rule);
+}
+html[data-view="graph"] .home a.gm-card-img:hover { background: #fff; }
+.gm-card-img img { display: block; width: 100%; height: 86px; object-fit: contain; border: 0; border-radius: 0; }
+
+.gm-foot { display: flex; justify-content: space-between; gap: 12px; padding: 0 0 40px; font: 13px var(--mono); color: var(--gm-dim); }
+html[data-view="graph"] .gm-foot .prompt { color: var(--gm-dim); }
+
+/* Dark(CRT)의 주사선은 그래프 위에도 그대로 둔다. 제목의 형광 번짐만 뺀다 */
+html[data-view="graph"][data-mode="crt"] .gm :is(h2, h3) { text-shadow: none; }
+
+/* ---------- 좁은 화면: 세로 제목을 가로로, 상자 칸은 그래프 아래로 ---------- */
+@media (max-width: 860px) {
+  .gm-hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 56vh auto; height: auto; }
+  .gm-wordmark { writing-mode: horizontal-tb; transform: none; flex-direction: column; }
+  .gm-word { font-size: 22vw; }
+  .gm-stage { order: 2; min-height: 56vh; }
+  .gm-rail { order: 3; }
+  .gm-body { grid-template-columns: minmax(0, 1fr); padding-top: 8vh; }
+  .gm-side { display: none; }
+  .gm-card { grid-template-columns: minmax(0, 1fr); }
+  .gm-card-img { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-card { transition: none; }
+  html[data-view="graph"] { transition: none; }
+}
+
+/* 인쇄는 기본 메인으로 */
+@media print {
+  html[data-view="graph"] .home-layout { display: flex; }
+  html[data-view="graph"] .gm, .view-toggle { display: none; }
+  html[data-view="graph"] body.home { background: #fff; color: #000; }
+}
