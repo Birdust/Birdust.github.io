@@ -151,7 +151,7 @@ html[data-view="graph"] .view-toggle:hover { background: var(--gm-ink); color: v
 .gm-cards + .gm-cards { margin-top: 10px; }
 
 .gm-card {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px;
+  position: relative; scroll-margin: 90px 0 70px; display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px;
   background: var(--gm-card); border: 1px solid var(--gm-rule); padding: 14px 14px 14px 22px;
   backdrop-filter: blur(2px); transition: background-color 0.15s;
 }
@@ -160,8 +160,17 @@ html[data-view="graph"] .view-toggle:hover { background: var(--gm-ink); color: v
   content: ""; position: absolute; left: 8px; top: 20px; width: 5px; height: 5px;
   border: 1px solid var(--gm-ink);
 }
-.gm-card:hover, .gm-card.is-hot { background: var(--gm-card-hover); }
+body .gm-card:hover, .gm-card.is-hot { background: var(--gm-panel); border-color: var(--gm-hot); }
 .gm-card:hover::before, .gm-card.is-hot::before { background: var(--gm-hot); border-color: var(--gm-hot); }
+.gm-card:hover h3 a, .gm-card.is-hot h3 a { color: var(--gm-hot); }
+.gm-card.is-target { background: var(--gm-panel); border-color: var(--gm-hot); box-shadow: 0 0 0 2px var(--gm-hot); animation: gm-card-target 0.9s ease-out; }
+.gm-card.is-target::before { background: var(--gm-hot); border-color: var(--gm-hot); }
+.gm-card.is-target h3 a { color: var(--gm-hot); }
+.gm-group.is-target { outline: 1px solid var(--gm-hot); outline-offset: 10px; }
+.gm-group.is-target .gm-group-head { border-top-color: var(--gm-hot); }
+.gm-group.is-target .gm-group-head a { color: var(--gm-hot); }
+.gm-section.is-target .gm-title { color: var(--gm-hot); }
+@keyframes gm-card-target { from { box-shadow: 0 0 0 7px var(--gm-hot); } to { box-shadow: 0 0 0 2px var(--gm-hot); } }
 .gm-card h3 { margin: 0 0 6px; font: 500 18px/1.4 var(--gm-title-font); letter-spacing: -0.01em; color: var(--gm-ink); text-shadow: none; }
 .gm-card h3::before { content: none; }
 .gm-card h3 a { text-decoration: none; }
