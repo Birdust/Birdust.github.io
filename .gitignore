@@ -8,3 +8,7 @@ resources/_gen/
 # Excalidraw 내보내기 도구 의존성
 tools/excalidraw/node_modules/
 tools/excalidraw/package-lock.json
+
+# 로컬 전용 작업 기록
+HANDOFF.md
+notes/
