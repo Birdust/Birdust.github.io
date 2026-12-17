@@ -5,6 +5,7 @@ draft: false
 categories: ["Dev"]
 tags: ["JavaScript", "애니메이션", "Web Animations"]
 description: "블로그 방문자 어항중독 고양이 만들기"
+cover: "aquarium-cat.webp"
 snippetLang: "js"
 snippet: |
   // 10분치를 미리 계산해 브라우저에 통째로 맡긴다
