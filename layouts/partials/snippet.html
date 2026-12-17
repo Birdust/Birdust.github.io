@@ -2,15 +2,7 @@
 {{- if .Params.snippet -}}
 <div class="snippet">{{ highlight .Params.snippet (.Params.snippetLang | default "text") "" }}</div>
 {{- else -}}
-{{- $src := .Params.cover -}}
-{{- if not $src -}}
-  {{- with findRE `<img[^>]+src="[^"]+"` .Content 1 -}}
-    {{- $src = replaceRE `^.*src="([^"]+)".*$` "$1" (index . 0) -}}
-  {{- end -}}
-{{- end -}}
-{{- with $src -}}
-  {{- $url := . -}}
-  {{- if not (or (hasPrefix . "/") (hasPrefix . "http")) -}}{{- $url = printf "%s%s" $.RelPermalink . -}}{{- end -}}
-  <a class="card-cover" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ $url }}" alt="" loading="lazy"></a>
+{{- with partial "cover-src.html" . -}}
+  <a class="card-cover" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ . }}" alt="" loading="lazy"></a>
 {{- end -}}
 {{- end -}}

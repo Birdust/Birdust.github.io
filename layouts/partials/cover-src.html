@@ -1,0 +1,12 @@
+{{- /* 글의 대표 그림 주소를 돌려준다. 순서: front matter cover → 본문의 첫 그림. 없으면 빈 문자열.
+     메인 카드(snippet.html)와 그래프 모드(graph-mode.html)가 같이 쓴다. */ -}}
+{{- $src := .Params.cover -}}
+{{- if not $src -}}
+  {{- with findRE `<img[^>]+src="[^"]+"` .Content 1 -}}
+    {{- $src = replaceRE `^.*src="([^"]+)".*$` "$1" (index . 0) -}}
+  {{- end -}}
+{{- end -}}
+{{- if and $src (not (or (hasPrefix $src "/") (hasPrefix $src "http"))) -}}
+  {{- $src = printf "%s%s" .RelPermalink $src -}}
+{{- end -}}
+{{- return ($src | default "") -}}
