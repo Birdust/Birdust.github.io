@@ -1,0 +1,130 @@
+{{- /* 그래프 모드: 메인 오른쪽 위 [Graph mode]를 누르면 보이는 두 번째 메인 화면.
+     위쪽은 카테고리 → 시리즈 → 글 → 태그로 이어지는 그래프, 아래로 내리면 같은 묶음 순서의 글 목록이 나온다.
+     그래프는 assets/js/graph.js가 아래 JSON(gm-data)을 읽어 캔버스에 그리고, 글 목록은 여기서 HTML로 만든다.
+     그래서 스크립트가 꺼져 있어도 글 목록은 그대로 읽힌다. 모양은 assets/css/graph.css */ -}}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+
+{{- /* 메인에 보일 카테고리: hugo.toml의 params.categories 순서 중 글이 있는 것만 (기본 메인과 같은 규칙) */ -}}
+{{- $cats := slice -}}
+{{- range site.Params.categories -}}
+  {{- if where $posts "Params.categories" "intersect" (slice .) }}{{ $cats = $cats | append . }}{{ end -}}
+{{- end -}}
+
+{{- /* 그래프용 데이터. 글은 오래된 순서(시리즈 순서와 같다) */ -}}
+{{- $nodes := slice -}}
+{{- $seriesCount := slice -}}
+{{- range $posts.ByDate -}}
+  {{- $cat := "" -}}{{- with .Params.categories }}{{ $cat = index . 0 }}{{ end -}}
+  {{- if in $cats $cat -}}
+    {{- $series := dict -}}
+    {{- range first 1 (.GetTerms "series") }}{{ $series = dict "name" .LinkTitle "url" .RelPermalink }}{{ $seriesCount = $seriesCount | append .LinkTitle }}{{ end -}}
+    {{- $tags := slice -}}
+    {{- range .GetTerms "tags" }}{{ $tags = $tags | append (dict "name" .LinkTitle "url" .RelPermalink) }}{{ end -}}
+    {{- $nodes = $nodes | append (dict
+        "title" .Title
+        "url" .RelPermalink
+        "date" (.Date.Format "2006-01-02")
+        "cat" $cat
+        "series" $series
+        "tags" $tags
+        "img" (partial "cover-src.html" .)
+        "draft" .Draft) -}}
+  {{- end -}}
+{{- end -}}
+{{- $tagCount := len site.Taxonomies.tags -}}
+{{- $catUrls := dict -}}
+{{- range $cats }}{{ with site.GetPage (printf "/categories/%s" (urlize .)) }}{{ $catUrls = merge $catUrls (dict .Title .RelPermalink) }}{{ end }}{{ end -}}
+{{- $data := dict "site" site.Title "cats" $cats "catUrls" $catUrls "posts" $nodes -}}
+
+<div class="gm" id="graph-mode">
+  <section class="gm-hero" aria-label="그래프">
+    <div class="gm-wordmark" aria-hidden="true">
+      <span class="gm-word">{{ site.Title }}</span>
+      <span class="gm-sub">{{ site.Params.description }}</span>
+    </div>
+
+    <div class="gm-rail">
+      <nav class="gm-box gm-index" aria-label="카테고리 바로가기">
+        <ol>
+          {{- range $i, $c := $cats }}
+          <li><a href="#gm-{{ urlize $c }}"><span>{{ $c }}</span><span class="gm-num">{{ printf "%02d" (add $i 1) }}</span></a></li>
+          {{- end }}
+        </ol>
+      </nav>
+      <div class="gm-box gm-stat">
+        <p><strong>{{ len $nodes }}</strong>편의 글이 <strong>{{ len (uniq $seriesCount) }}</strong>개 시리즈와 <strong>{{ $tagCount }}</strong>개 태그로 이어져 있어요</p>
+      </div>
+      {{- with first 1 $posts.ByDate.Reverse }}{{ with index . 0 }}
+      <div class="gm-box gm-latest">
+        <p class="gm-label">최근 글</p>
+        <p><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+        <p class="gm-dim">{{ .Date.Format "2006-01-02" }}</p>
+      </div>
+      {{- end }}{{ end }}
+      <div class="gm-box gm-hint">
+        <p>점을 누르면 글로, 시리즈나 카테고리를 누르면 그 페이지로 들어가요.</p>
+        <p class="gm-dim">아래로 내리면 글 목록 ↓</p>
+      </div>
+    </div>
+
+    <div class="gm-stage" data-gm-stage aria-hidden="true">
+      <div class="gm-stage-empty">그래프는 스크립트를 켜야 보여요. 아래 글 목록은 그대로 읽을 수 있어요.</div>
+    </div>
+  </section>
+
+  <div class="gm-body">
+    <nav class="gm-side" aria-label="카테고리">
+      <ol>
+        {{- range $i, $c := $cats }}
+        <li><a href="#gm-{{ urlize $c }}" data-gm-side="cat:{{ $c }}">{{ $c }}</a></li>
+        {{- end }}
+      </ol>
+    </nav>
+
+    <div class="gm-sections">
+      {{- range $i, $c := $cats }}
+      {{- $items := where $posts "Params.categories" "intersect" (slice $c) }}
+      <section class="gm-section" id="gm-{{ urlize $c }}" data-gm-hub="cat:{{ $c }}">
+        <h2 class="gm-title"><span class="gm-num">{{ printf "%02d" (add $i 1) }}</span>{{ $c }}</h2>
+
+        {{- /* 시리즈 묶음 먼저 (시리즈 안에서는 오래된 순서), 그다음 시리즈 없는 글 (최신 순서) */}}
+        {{- $seriesNames := slice }}
+        {{- range $items.ByDate }}{{ range first 1 (.GetTerms "series") }}{{ $seriesNames = $seriesNames | append .LinkTitle }}{{ end }}{{ end }}
+        {{- range uniq $seriesNames }}
+        {{- $name := . }}
+        {{- $group := slice }}
+        {{- $seriesPage := "" }}
+        {{- range $items.ByDate }}{{ $p := . }}{{ range first 1 (.GetTerms "series") }}{{ if eq .LinkTitle $name }}{{ $group = $group | append $p }}{{ $seriesPage = .RelPermalink }}{{ end }}{{ end }}{{ end }}
+        <div class="gm-group" data-gm-hub="series:{{ $name }}">
+          <div class="gm-group-head">
+            <span class="gm-label">Series</span>
+            <a href="{{ $seriesPage }}">{{ $name }}</a>
+            <span class="gm-dim">{{ len $group }}편</span>
+          </div>
+          <div class="gm-cards">
+            {{- range $p := $group }}{{ partial "graph-card.html" $p }}{{ end }}
+          </div>
+        </div>
+        {{- end }}
+
+        {{- $solo := slice }}
+        {{- range $items.ByDate.Reverse }}{{ if not (.GetTerms "series") }}{{ $solo = $solo | append . }}{{ end }}{{ end }}
+        {{- with $solo }}
+        <div class="gm-cards">
+          {{- range . }}{{ partial "graph-card.html" . }}{{ end }}
+        </div>
+        {{- end }}
+      </section>
+      {{- end }}
+
+      <div class="gm-foot">
+        <span class="prompt">dust@blog:~$</span> graph mode · 글 {{ len $nodes }}편<span class="cursor" aria-hidden="true">_</span>
+        <a href="#top">↑ 맨 위로</a>
+      </div>
+    </div>
+  </div>
+
+  <canvas class="gm-canvas" data-gm-canvas aria-hidden="true"></canvas>
+  <div class="gm-tip" data-gm-tip hidden></div>
+  <script type="application/json" id="gm-data">{{ $data | jsonify | safeJS }}</script>
+</div>
