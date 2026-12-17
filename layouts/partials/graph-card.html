@@ -1,11 +1,18 @@
 {{- /* 그래프 모드 글 목록의 카드 한 장. 카드에 마우스를 올리면 뒤 그래프의 같은 글 노드가 켜진다(data-gm-node) */ -}}
-<article class="gm-card" data-gm-node="post:{{ .RelPermalink }}">
+{{- $p := .page -}}
+{{- $order := .order -}}
+{{- $total := .total -}}
+<article class="gm-card" data-gm-node="post:{{ $p.RelPermalink }}">
   <div class="gm-card-text">
-    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-    <p>{{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 110 }}{{ end }}</p>
-    <p class="gm-meta">{{ .Date.Format "2006-01-02" }} · 읽는 데 {{ .ReadingTime }}분{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}</p>
+    {{- with $order }}
+    <p class="gm-card-order">시리즈 {{ printf "%02d" . }} / {{ printf "%02d" $total }}</p>
+    {{- end }}
+    <h3><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h3>
+    <p>{{ with $p.Description }}{{ . }}{{ else }}{{ $p.Summary | plainify | truncate 110 }}{{ end }}</p>
+    <p class="gm-meta">{{ $p.Date.Format "2006-01-02" }} · 읽는 데 {{ $p.ReadingTime }}분{{ if $p.Draft }} <span class="draft-label">DRAFT</span>{{ end }}</p>
+    <span class="gm-read" aria-hidden="true">읽기 →</span>
   </div>
-  {{- with partial "cover-src.html" . }}
-  <a class="gm-card-img" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ . }}" alt="" loading="lazy"></a>
+  {{- with partial "cover-src.html" $p }}
+  <a class="gm-card-img" href="{{ $p.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ . }}" alt="" loading="lazy"></a>
   {{- end }}
 </article>

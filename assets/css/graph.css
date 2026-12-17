@@ -182,6 +182,13 @@ body .gm-card:hover, .gm-card.is-hot { background: var(--gm-panel); border-color
 .gm-card h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }  /* 카드 어디를 눌러도 글로 */
 .gm-card p { margin: 0; font: 14px/1.65 var(--gm-title-font); color: var(--gm-dim); word-break: keep-all; }
 .gm-card .gm-meta { margin-top: 6px; font: 12px/1.4 var(--mono); }
+.gm-card .gm-card-order { margin: 0 0 2px; font: 11px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--gm-hot); }
+.gm-card .gm-read {
+  display: inline-flex; align-self: flex-start; margin-top: 4px; padding: 4px 10px;
+  border: 1px solid var(--gm-rule); background: var(--gm-panel); color: var(--gm-ink);
+  font: 11px/1.3 var(--mono); letter-spacing: 0.02em;
+}
+.gm-card:hover .gm-read, .gm-card.is-hot .gm-read, .gm-card.is-target .gm-read { border-color: var(--gm-hot); color: var(--gm-hot); }
 .gm-card .draft-label { border: 1px solid var(--gm-dim); padding: 0 4px; font-size: 10px; }
 .gm-card-img {
   display: block; order: -1; align-self: stretch; background: #fff; padding: 8px;
