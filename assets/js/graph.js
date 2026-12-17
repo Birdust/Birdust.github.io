@@ -81,7 +81,7 @@
       var cat = byId["cat:" + p.cat];
       if (!cat) return;
       cat.count++;
-      var parent = cat.id;
+      var parent = cat.id, pseries = null;
       if (p.series && p.series.name) {
         var sid = "series:" + p.series.name;
         if (!byId[sid]) {
@@ -90,9 +90,10 @@
         }
         byId[sid].count++;
         parent = sid;
+        pseries = { id: sid, url: p.series.url };
       }
       var pid = "post:" + p.url;
-      add({ id: pid, type: "post", label: p.title, url: p.url, date: p.date, img: p.img, draft: p.draft, mass: 2 });
+      add({ id: pid, type: "post", label: p.title, url: p.url, date: p.date, img: p.img, draft: p.draft, series: pseries, mass: 2 });
       link(parent, pid, "post");
       if (parent !== cat.id) {  // 시리즈 글은 차례대로 잇는다
         if (prevInSeries[parent]) link(prevInSeries[parent], pid, "seq");
@@ -198,7 +199,7 @@
     var cam = { x: 0, y: 0, s: 1, ax: 0, ay: 0 }, goal = null;
     var focus = null, hover = null, hoverBy = null, pointer = null, panelRect = null, inHero = true;
     var colors = {}, images = {}, dirty = true, raf = 0, t0 = performance.now();
-    var hubEls = [], sideLinks = {};
+    var hubEls = [], sideLinks = {}, labelHits = [], targetEl = null, targetTimer = 0;
 
     function readColors() {
       colors.panel = cssVar("--gm-panel", "#01031c");
@@ -328,9 +329,29 @@
     }
 
     function inFocus(n) { return !focus || focus.family[n.id] || n.id === focus.cat; }
-    function touchesHover(e) { return hover && (e.a === hover || e.b === hover); }
+    function seriesNodeOf(n) {
+      if (!n) return null;
+      if (n.type === "series") return n;
+      if (n.type === "post" && n.series) return G.byId[n.series.id] || null;
+      return null;
+    }
+    function isHotNode(n) {
+      if (!hover) return false;
+      if (n === hover) return true;
+      var hser = seriesNodeOf(hover);
+      if (hser) return n === hser || (n.type === "post" && !!hser.family[n.id]);
+      return hover.links.some(function (e) { return e.a === n || e.b === n; });
+    }
+    function isHotEdge(e) {
+      if (!hover) return false;
+      var hser = seriesNodeOf(hover);
+      if (hser) return isHotNode(e.a) && isHotNode(e.b);
+      if (e.a === hover || e.b === hover) return true;
+      return false;
+    }
+    function offAlpha() { return hover ? 0.08 : 0.2; }
 
-    function alpha(base, on) { return on ? base : base * 0.2; }
+    function alpha(base, on) { return on ? base : base * offAlpha(); }
 
     function draw(t) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -348,10 +369,16 @@
       // 선
       G.edges.forEach(function (e) {
         var a = pos[e.a.id], b = pos[e.b.id];
-        var hot = touchesHover(e);
+        var hot = isHotEdge(e);
         var on = inFocus(e.a) && inFocus(e.b);
+        if (hover && !hot) on = false;
+        if (!inHero) {
+          if (!on && !hot) return;
+          if (e.kind === "tag") return;
+        }
         ctx.strokeStyle = hot ? colors.hot : colors.node;
         ctx.globalAlpha = hot ? 0.95 : alpha(e.kind === "tag" ? 0.22 : e.kind === "root" ? 0.3 : e.kind === "seq" ? 0.55 : 0.5, on);
+        if (!inHero) ctx.globalAlpha *= hot ? 0.85 : 0.5;
         ctx.lineWidth = hot ? 1.3 : e.kind === "seq" ? 1 : 0.8;
         if (e.kind === "seq") ctx.setLineDash([3, 3]); else ctx.setLineDash([]);
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
@@ -364,9 +391,15 @@
         var p = pos[n.id];
         if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
         var on = inFocus(n);
-        var isHot = hover && (n === hover || hover.links.some(function (e) { return e.a === n || e.b === n; }));
+        var isHot = isHotNode(n);
+        if (hover && !isHot) on = false;
+        if (!inHero) {
+          if (!on && !isHot) return;
+          if (n.type === "tag") return;
+        }
         var c = isHot ? colors.hot : colors.node;
         ctx.globalAlpha = isHot ? 1 : alpha(1, on);
+        if (!inHero) ctx.globalAlpha *= isHot ? 0.9 : 0.5;
 
         if (n.type === "root") {
           ctx.strokeStyle = c; ctx.lineWidth = 1;
@@ -402,32 +435,102 @@
         }
       });
 
-      // 이름표는 노드 위에 따로 그린다(선에 묻히지 않게)
+      // 이름표는 노드 위에 따로 그린다(선에 묻히지 않게). 겹치면 다른 자리로 옮긴다
+      labels.sort(function (a, b) {
+        function rank(l) { return l.hot ? 0 : l.post ? 3 : l.n.type === "hub" ? 1 : 2; }
+        return rank(a) - rank(b);
+      });
+      var placed = [], obstacles = [];
+      G.nodes.forEach(function (n) {
+        var p = pos[n.id];
+        if (!p || p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
+        if (n.type === "hub" || n.type === "series" || n.type === "root") {
+          var ns = n.type === "hub" ? 8 : n.type === "series" ? 6 : 5;
+          obstacles.push({ id: n.id, x: p.x - ns / 2, y: p.y - ns / 2, w: ns, h: ns });
+        } else if (n.type === "post") {
+          var im = images[n.id];
+          var ow = (im && im.complete && im.naturalWidth) ? 24 * zoom : 7 * zoom;
+          var oh = (im && im.complete && im.naturalWidth) ? 17 * zoom : 7 * zoom;
+          obstacles.push({ id: n.id, x: p.x - ow / 2 - 2.5, y: p.y - oh / 2 - 2.5, w: ow + 5, h: oh + 5 });
+        }
+      });
+      function hitsPlaced(x, y, w, h, skipId) {
+        var i, r;
+        for (i = 0; i < placed.length; i++) {
+          r = placed[i];
+          if (x < r.x + r.w + 3 && x + w + 3 > r.x && y < r.y + r.h + 2 && y + h + 2 > r.y) return true;
+        }
+        for (i = 0; i < obstacles.length; i++) {
+          r = obstacles[i];
+          if (r.id === skipId) continue;
+          if (x < r.x + r.w + 2 && x + w + 2 > r.x && y < r.y + r.h + 2 && y + h + 2 > r.y) return true;
+        }
+        return false;
+      }
+      var bounds = (panelRect && panelRect.bottom > 0 && panelRect.width > 100)
+        ? { left: panelRect.left + 4, top: Math.max(4, panelRect.top + 4), right: panelRect.right - 4, bottom: Math.min(H - 4, panelRect.bottom - 4) }
+        : { left: 4, top: 4, right: W - 4, bottom: H - 4 };
+      if (!inHero) labels.length = 0;
+      labelHits = [];
+      var offL = hover ? 0.12 : 0.25;
       labels.forEach(function (l) {
         var n = l.n, p = l.p;
-        ctx.globalAlpha = l.on ? 1 : 0.25;
         ctx.textBaseline = "middle";
         if (l.post) {
           ctx.font = "11px " + colors.mono;
           var txt = cut(n.label, 26);
           var tw = ctx.measureText(txt).width;
-          ctx.fillStyle = colors.panel; ctx.globalAlpha *= 0.75;
-          ctx.fillRect(p.x - tw / 2 - 3, p.y + l.off - 7, tw + 6, 14);
-          ctx.globalAlpha = l.on ? 1 : 0.25;
+          var off = l.off || 14;
+          var px = p.x - tw / 2, py = p.y + off;
+          if (px < bounds.left) px = bounds.left;
+          if (px + tw > bounds.right) px = bounds.right - tw;
+          if (hitsPlaced(px - 3, py - 7, tw + 6, 14, n.id)) py = p.y - off;
+          if (hitsPlaced(px - 3, py - 7, tw + 6, 14, n.id)) return;
+          ctx.globalAlpha = l.hot ? 0.95 : (l.on ? 0.75 : offL * 0.75);
+          ctx.fillStyle = colors.panel;
+          ctx.fillRect(px - 3, py - 7, tw + 6, 14);
+          ctx.globalAlpha = l.on ? 1 : offL;
           ctx.fillStyle = l.hot ? colors.hot : colors.ink;
-          ctx.textAlign = "center"; ctx.fillText(txt, p.x, p.y + l.off);
-          ctx.textAlign = "left";
+          ctx.textAlign = "left"; ctx.fillText(txt, px, py);
+          placed.push({ x: px - 3, y: py - 7, w: tw + 6, h: 14 });
+          labelHits.push({ id: n.id, x: px - 3, y: py - 7, w: tw + 6, h: 14 });
           return;
         }
         var big = n.type === "hub";
-        ctx.font = (big ? "13px " : "11px ") + colors.mono;
         var label = big ? n.label : cut(n.label, 20);
-        ctx.fillStyle = l.hot ? colors.hot : colors.ink;
-        ctx.fillText(label, p.x + 9, p.y - (big ? 8 : 6));
+        ctx.font = (big ? "13px " : "11px ") + colors.mono;
         var lw = ctx.measureText(label).width;
-        ctx.font = "10px " + colors.mono;
+        ctx.font = "9px " + colors.mono;
+        var count = String(n.count);
+        var cw = ctx.measureText(count).width;
+        var tw = lw + 4 + cw;
+        var hh = big ? 16 : 14;
+        var up = p.y - (big ? 8 : 6) - hh / 2;
+        var down = p.y + (big ? 8 : 10) - hh / 2;
+        var cands = [
+          [p.x + 9, up], [p.x - 9 - tw, up],
+          [p.x + 9, down], [p.x - 9 - tw, down],
+          [p.x - tw / 2, p.y - 14 - hh], [p.x - tw / 2, p.y + 12]
+        ];
+        var at = null;
+        for (var i = 0; i < cands.length; i++) {
+          var cx = cands[i][0], cy = cands[i][1];
+          if (cx < bounds.left || cx + tw > bounds.right || cy < bounds.top || cy + hh > bounds.bottom) continue;
+          if (!hitsPlaced(cx, cy, tw, hh, n.id)) { at = { x: cx, y: cy }; break; }
+        }
+        if (!at) return;
+        ctx.globalAlpha = l.on ? 1 : offL;
+        ctx.font = (big ? "13px " : "11px ") + colors.mono;
+        ctx.fillStyle = l.hot ? colors.hot : colors.ink;
+        ctx.fillText(label, at.x, at.y + hh / 2);
+        ctx.font = "9px " + colors.mono;
         ctx.fillStyle = colors.dim;
-        ctx.fillText(String(n.count), p.x + 13 + lw, p.y - (big ? 13 : 10));
+        ctx.fillText(count, at.x + lw + 4, at.y + hh / 2 - 2);
+        ctx.globalAlpha = l.hot ? 0.9 : (l.on ? 0.35 : offL);
+        ctx.fillStyle = l.hot ? colors.hot : colors.ink;
+        ctx.fillRect(at.x, at.y + hh - 1, lw, 1);
+        placed.push({ x: at.x, y: at.y, w: tw, h: hh });
+        labelHits.push({ id: n.id, x: at.x, y: at.y, w: tw, h: hh });
       });
       ctx.globalAlpha = 1;
       return pos;
@@ -472,7 +575,14 @@
       }
       var r = panelRect, best = null, bestD = 16 * 16;
       if (pointer.x >= r.left && pointer.x <= r.right && pointer.y >= r.top && pointer.y <= r.bottom) {
-        G.nodes.forEach(function (n) {
+        for (var li = 0; li < labelHits.length; li++) {
+          var lb = labelHits[li];
+          if (pointer.x >= lb.x && pointer.x <= lb.x + lb.w && pointer.y >= lb.y && pointer.y <= lb.y + lb.h) {
+            best = G.byId[lb.id] || null;
+            break;
+          }
+        }
+        if (!best) G.nodes.forEach(function (n) {
           var p = lastPos[n.id];
           var dx = p.x - pointer.x, dy = p.y - pointer.y, d = dx * dx + dy * dy;
           var bias = n.type === "tag" ? 30 : 0;   // 겹치면 태그 점보다 글과 허브를 먼저
@@ -487,10 +597,13 @@
       if (tip) {
         if (best && best.type !== "root") {
           var kind = { hub: "카테고리", series: "시리즈", post: best.draft ? "글 · DRAFT" : "글 · " + best.date, tag: "태그" }[best.type];
+          var action = best.type === "tag" ? "태그 페이지 열기"
+            : best.type === "hub" ? "카테고리로 내려가기"
+            : best.type === "series" ? "시리즈로 내려가기" : "글 카드로 내려가기";
           tip.innerHTML = "";
           var b = document.createElement("strong"); b.textContent = best.label; tip.appendChild(b);
           var s = document.createElement("span"); s.className = "gm-dim";
-          s.textContent = kind + (best.count ? " · " + best.count + "편" : "");
+          s.textContent = kind + (best.count ? " · " + best.count + "편" : "") + " · " + action;
           tip.appendChild(s);
           tip.hidden = false;
           tip.style.left = Math.min(pointer.x + 14, W - 290) + "px";
@@ -504,10 +617,26 @@
       if (e.target.closest && e.target.closest("a, button")) return;
       var r = panelRect;
       if (!(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return;
-      // 글·태그·시리즈·카테고리 모두 그 페이지로 들어간다
+      // 카테고리·시리즈·글은 아래 글 목록의 해당 위치로 내려가 강조한다
+      var target = null;
+      if (hover.type === "hub" || hover.type === "series") {
+        target = gm.querySelector('[data-gm-hub="' + hover.id.replace(/"/g, '\\"') + '"]');
+      } else if (hover.type === "post") {
+        target = gm.querySelector('[data-gm-node="' + hover.id.replace(/"/g, '\\"') + '"]');
+      }
+      if (target) {
+        if (targetEl) targetEl.classList.remove("is-target");
+        if (targetTimer) clearTimeout(targetTimer);
+        targetEl = target;
+        targetEl.classList.add("is-target");
+        targetEl.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: hover.type === "post" ? "center" : "start" });
+        targetTimer = setTimeout(function () {
+          if (targetEl) targetEl.classList.remove("is-target");
+          targetEl = null; targetTimer = 0;
+        }, 1800);
+        return;
+      }
       if (hover.url) { location.href = hover.url; return; }
-      var el = gm.querySelector('[data-gm-hub="' + hover.id.replace(/"/g, '\\"') + '"]');
-      if (el) el.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
     }
 
     return {
