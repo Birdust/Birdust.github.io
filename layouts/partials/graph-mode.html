@@ -124,7 +124,7 @@
             <span class="gm-dim">{{ len $group }}편</span>
           </div>
           <div class="gm-cards gm-cards-series">
-            {{- range $p := $group }}{{ partial "graph-card.html" $p }}{{ end }}
+            {{- range $i, $p := $group }}{{ partial "graph-card.html" (dict "page" $p "order" (add $i 1) "total" (len $group)) }}{{ end }}
           </div>
         </div>
         {{- end }}
@@ -133,7 +133,7 @@
         {{- range $items.ByDate.Reverse }}{{ if not (.GetTerms "series") }}{{ $solo = $solo | append . }}{{ end }}{{ end }}
         {{- with $solo }}
         <div class="gm-cards gm-cards-solo">
-          {{- range . }}{{ partial "graph-card.html" . }}{{ end }}
+          {{- range . }}{{ partial "graph-card.html" (dict "page" .) }}{{ end }}
         </div>
         {{- end }}
       </section>
