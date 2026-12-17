@@ -51,6 +51,14 @@
           {{- end }}
         </ol>
       </nav>
+      <div class="gm-box gm-filter" role="group" aria-label="그래프 보기">
+        <p class="gm-label">보기</p>
+        <div class="gm-filter-btns">
+          <button type="button" data-gm-level="all" aria-pressed="true">전체</button>
+          <button type="button" data-gm-level="cat" aria-pressed="false">카테고리</button>
+          <button type="button" data-gm-level="series" aria-pressed="false">시리즈</button>
+        </div>
+      </div>
       <div class="gm-box gm-stat">
         <p><strong>{{ len $nodes }}</strong>편의 글이 <strong>{{ len (uniq $seriesCount) }}</strong>개 시리즈와 <strong>{{ $tagCount }}</strong>개 태그로 이어져 있어요</p>
       </div>
@@ -61,14 +69,16 @@
         <p class="gm-dim">{{ .Date.Format "2006-01-02" }}</p>
       </div>
       {{- end }}{{ end }}
-      <div class="gm-box gm-hint">
-        <p>점을 누르면 글로, 시리즈나 카테고리를 누르면 그 페이지로 들어가요.</p>
-        <p class="gm-dim">아래로 내리면 글 목록 ↓</p>
-      </div>
     </div>
 
     <div class="gm-stage" data-gm-stage aria-hidden="true">
       <div class="gm-stage-empty">그래프는 스크립트를 켜야 보여요. 아래 글 목록은 그대로 읽을 수 있어요.</div>
+      <div class="gm-legend">
+        <span><i class="gm-lg gm-lg-hub"></i>카테고리</span>
+        <span><i class="gm-lg gm-lg-series"></i>시리즈</span>
+        <span><i class="gm-lg gm-lg-post"></i>글</span>
+        <span><i class="gm-lg gm-lg-tag"></i>태그</span>
+      </div>
     </div>
   </section>
 
@@ -76,7 +86,19 @@
     <nav class="gm-side" aria-label="카테고리">
       <ol>
         {{- range $i, $c := $cats }}
-        <li><a href="#gm-{{ urlize $c }}" data-gm-side="cat:{{ $c }}">{{ $c }}</a></li>
+        {{- $items := where $posts "Params.categories" "intersect" (slice $c) }}
+        {{- $seriesNames := slice }}
+        {{- range $items.ByDate }}{{ range first 1 (.GetTerms "series") }}{{ $seriesNames = $seriesNames | append .LinkTitle }}{{ end }}{{ end }}
+        <li class="gm-side-cat">
+          <a href="#gm-{{ urlize $c }}" data-gm-side="cat:{{ $c }}">{{ $c }}</a>
+          {{- with uniq $seriesNames }}
+          <ul class="gm-side-series">
+            {{- range . }}
+            <li><a href="#gm-{{ urlize $c }}" data-gm-side="series:{{ . }}">{{ . }}</a></li>
+            {{- end }}
+          </ul>
+          {{- end }}
+        </li>
         {{- end }}
       </ol>
     </nav>
@@ -101,8 +123,8 @@
             <a href="{{ $seriesPage }}">{{ $name }}</a>
             <span class="gm-dim">{{ len $group }}편</span>
           </div>
-          <div class="gm-cards">
-            {{- range $p := $group }}{{ partial "graph-card.html" $p }}{{ end }}
+          <div class="gm-cards gm-cards-series">
+            {{- range $i, $p := $group }}{{ partial "graph-card.html" (dict "page" $p "order" (add $i 1) "total" (len $group)) }}{{ end }}
           </div>
         </div>
         {{- end }}
@@ -110,8 +132,8 @@
         {{- $solo := slice }}
         {{- range $items.ByDate.Reverse }}{{ if not (.GetTerms "series") }}{{ $solo = $solo | append . }}{{ end }}{{ end }}
         {{- with $solo }}
-        <div class="gm-cards">
-          {{- range . }}{{ partial "graph-card.html" . }}{{ end }}
+        <div class="gm-cards gm-cards-solo">
+          {{- range . }}{{ partial "graph-card.html" (dict "page" .) }}{{ end }}
         </div>
         {{- end }}
       </section>
@@ -124,6 +146,7 @@
     </div>
   </div>
 
+  <div class="gm-target-badge" data-gm-target hidden></div>
   <canvas class="gm-canvas" data-gm-canvas aria-hidden="true"></canvas>
   <div class="gm-tip" data-gm-tip hidden></div>
   <script type="application/json" id="gm-data">{{ $data | jsonify | safeJS }}</script>
