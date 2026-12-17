@@ -200,6 +200,7 @@
     var focus = null, hover = null, hoverBy = null, pointer = null, panelRect = null, inHero = true;
     var colors = {}, images = {}, dirty = true, raf = 0, t0 = performance.now();
     var hubEls = [], sideLinks = {}, labelHits = [], targetEl = null, targetTimer = 0;
+    var level = "all", targetBadge = null, lastTouch = false;
 
     function readColors() {
       colors.panel = cssVar("--gm-panel", "#01031c");
@@ -217,6 +218,7 @@
       canvas = gm.querySelector("[data-gm-canvas]");
       stage = gm.querySelector("[data-gm-stage]");
       tip = gm.querySelector("[data-gm-tip]");
+      targetBadge = gm.querySelector("[data-gm-target]");
       ctx = canvas.getContext("2d");
       G = buildGraph(JSON.parse(raw.textContent));
       G.nodes.forEach(function (n) {
@@ -229,7 +231,18 @@
       });
       hubEls = Array.prototype.slice.call(gm.querySelectorAll("[data-gm-hub]"));
       Array.prototype.forEach.call(gm.querySelectorAll("[data-gm-side]"), function (a) {
-        sideLinks[a.getAttribute("data-gm-side")] = a;
+        var key = a.getAttribute("data-gm-side");
+        sideLinks[key] = a;
+        if (key.indexOf("series:") === 0) {
+          a.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            var el = gm.querySelector('[data-gm-hub="' + key.replace(/"/g, '\\"') + '"]');
+            if (el) el.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
+          });
+        }
+      });
+      Array.prototype.forEach.call(gm.querySelectorAll("[data-gm-level]"), function (btn) {
+        btn.addEventListener("click", function () { setLevel(btn.getAttribute("data-gm-level")); });
       });
 
       // 카드에 마우스를 올리면 뒤 그래프의 그 글이 켜진다
@@ -241,7 +254,8 @@
 
       window.addEventListener("resize", onResize);
       window.addEventListener("scroll", function () { dirty = true; kick(); }, { passive: true });
-      window.addEventListener("pointermove", onPointer, { passive: true });
+      window.addEventListener("pointerdown", function (e) { lastTouch = e.pointerType === "touch"; }, { passive: true });
+      window.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; onPointer(e); }, { passive: true });
       window.addEventListener("click", onClick);
       document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
       if (reduce.addEventListener) reduce.addEventListener("change", kick);
@@ -270,10 +284,25 @@
       kick();
     }
 
+    function isShown(n) {
+      if (level === "all") return true;
+      if (level === "cat") return n.type === "root" || n.type === "hub";
+      return n.type === "root" || n.type === "hub" || n.type === "series";
+    }
+    function setLevel(v) {
+      level = v;
+      Array.prototype.forEach.call(gm.querySelectorAll("[data-gm-level]"), function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-gm-level") === v ? "true" : "false");
+      });
+      hover = null; hoverBy = null;
+      dirty = true; kick();
+    }
+
     // 묶음(ids)이 사각형(rect) 안에 들어오게 하는 카메라
     function fit(ids, rect, pad, maxScale) {
       var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       G.nodes.forEach(function (n) {
+        if (!isShown(n)) return;
         if (ids && !ids[n.id]) return;
         x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y);
       });
@@ -298,15 +327,16 @@
         }
         if (!active) active = hubEls[0];
       }
-      var activeCat = null;
+      var activeCat = null, activeSeries = null;
       if (active) {
         var node = G.byId[active.getAttribute("data-gm-hub")];
         if (node) {
           focus = node;
           activeCat = node.type === "series" ? node.cat : node.id;
+          if (node.type === "series") activeSeries = node.id;
         }
       }
-      for (var k in sideLinks) sideLinks[k].classList.toggle("is-on", k === activeCat);
+      for (var k in sideLinks) sideLinks[k].classList.toggle("is-on", k === activeCat || k === activeSeries);
       setTone(activeCat ? (Math.max(G.cats.indexOf(activeCat.slice(4)), 0) % 4) + 1 : 0);
 
       if (inHero || !focus) {
@@ -368,6 +398,7 @@
 
       // 선
       G.edges.forEach(function (e) {
+        if (!isShown(e.a) || !isShown(e.b)) return;
         var a = pos[e.a.id], b = pos[e.b.id];
         var hot = isHotEdge(e);
         var on = inFocus(e.a) && inFocus(e.b);
@@ -388,6 +419,7 @@
       var zoom = Math.sqrt(cam.s);
       var labels = [];
       G.nodes.forEach(function (n) {
+        if (!isShown(n)) return;
         var p = pos[n.id];
         if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
         var on = inFocus(n);
@@ -566,6 +598,22 @@
       dirty = true;
       kick();
     }
+    function hitAt(x, y) {
+      if (!lastPos) return null;
+      for (var li = 0; li < labelHits.length; li++) {
+        var lb = labelHits[li];
+        if (x >= lb.x && x <= lb.x + lb.w && y >= lb.y && y <= lb.y + lb.h) return G.byId[lb.id] || null;
+      }
+      var best = null, bestD = 16 * 16;
+      G.nodes.forEach(function (n) {
+        if (!isShown(n)) return;
+        var p = lastPos[n.id];
+        var dx = p.x - x, dy = p.y - y, d = dx * dx + dy * dy;
+        var bias = n.type === "tag" ? 30 : 0;   // 겹치면 태그 점보다 글과 허브를 먼저
+        if (d + bias < bestD) { bestD = d + bias; best = n; }
+      });
+      return best;
+    }
     function pickHover() {
       if (!pointer || !lastPos || !panelRect || !inHero) {
         stage.classList.remove("is-hot");
@@ -573,21 +621,9 @@
         if (hoverBy === "pointer") { hover = null; hoverBy = null; }
         return;
       }
-      var r = panelRect, best = null, bestD = 16 * 16;
+      var r = panelRect, best = null;
       if (pointer.x >= r.left && pointer.x <= r.right && pointer.y >= r.top && pointer.y <= r.bottom) {
-        for (var li = 0; li < labelHits.length; li++) {
-          var lb = labelHits[li];
-          if (pointer.x >= lb.x && pointer.x <= lb.x + lb.w && pointer.y >= lb.y && pointer.y <= lb.y + lb.h) {
-            best = G.byId[lb.id] || null;
-            break;
-          }
-        }
-        if (!best) G.nodes.forEach(function (n) {
-          var p = lastPos[n.id];
-          var dx = p.x - pointer.x, dy = p.y - pointer.y, d = dx * dx + dy * dy;
-          var bias = n.type === "tag" ? 30 : 0;   // 겹치면 태그 점보다 글과 허브를 먼저
-          if (d + bias < bestD) { bestD = d + bias; best = n; }
-        });
+        best = hitAt(pointer.x, pointer.y);
       }
       var prev = hover;
       if (best) { hover = best; hoverBy = "pointer"; }
@@ -605,6 +641,17 @@
           var s = document.createElement("span"); s.className = "gm-dim";
           s.textContent = kind + (best.count ? " · " + best.count + "편" : "") + " · " + action;
           tip.appendChild(s);
+          if (best.type === "series") {
+            var titles = G.nodes.filter(function (n) { return n.type === "post" && best.family[n.id]; }).slice(0, 3);
+            if (titles.length) {
+              var list = document.createElement("span"); list.className = "gm-tip-titles";
+              titles.forEach(function (t) {
+                var row = document.createElement("span"); row.className = "gm-tip-title";
+                row.textContent = "· " + t.label; list.appendChild(row);
+              });
+              tip.appendChild(list);
+            }
+          }
           tip.hidden = false;
           tip.style.left = Math.min(pointer.x + 14, W - 290) + "px";
           tip.style.top = (pointer.y + 14) + "px";
@@ -613,10 +660,18 @@
     }
 
     function onClick(e) {
-      if (!running || !inHero || !hover || hoverBy !== "pointer") return;
+      if (!running || !inHero) return;
       if (e.target.closest && e.target.closest("a, button")) return;
       var r = panelRect;
       if (!(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return;
+      var hit = hover && hoverBy === "pointer" ? hover : hitAt(e.clientX, e.clientY);
+      if (!hit || hit.type === "root") return;
+      if (lastTouch && (hover !== hit || hoverBy !== "pointer")) {
+        pointer = { x: e.clientX, y: e.clientY };
+        hover = hit; hoverBy = "pointer"; dirty = true; kick();
+        return;
+      }
+      hover = hit; hoverBy = "pointer";
       // 카테고리·시리즈·글은 아래 글 목록의 해당 위치로 내려가 강조한다
       var target = null;
       if (hover.type === "hub" || hover.type === "series") {
@@ -630,9 +685,18 @@
         targetEl = target;
         targetEl.classList.add("is-target");
         targetEl.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: hover.type === "post" ? "center" : "start" });
+        if (targetBadge) {
+          var btxt = hover.type === "hub" ? "카테고리 · " + hover.label
+            : hover.type === "series" ? "시리즈 · " + hover.count + "편 · " + hover.label
+            : "글 · " + hover.label;
+          targetBadge.textContent = btxt;
+          targetBadge.hidden = false;
+        }
         targetTimer = setTimeout(function () {
           if (targetEl) targetEl.classList.remove("is-target");
-          targetEl = null; targetTimer = 0;
+          targetEl = null;
+          if (targetBadge) targetBadge.hidden = true;
+          targetTimer = 0;
         }, 1800);
         return;
       }
