@@ -6,13 +6,6 @@ categories: ["Dev"]
 tags: ["JavaScript", "애니메이션", "Web Animations"]
 description: "블로그 방문자 어항중독 고양이 만들기"
 cover: "aquarium-cat.webp"
-snippetLang: "js"
-snippet: |
-  // 10분치를 미리 계산해 브라우저에 통째로 맡긴다
-  el.animate(keyframes, {
-    duration: 10 * 60 * 1000,
-    iterations: Infinity,
-  });
 ---
 
 블로그 메인 왼쪽에 작은 검은 화면을 하나 두고 옛날 DVD 플레이어 화면보호기처럼 로고가 튕겨 다니게 만들었습니다. 벽에 닿으면 색이 바뀌고 모서리에 정확히 닿으면 화면이 한 번 번쩍이는 기능을 넣어 봤는데 이 과정에서 겪은 문제와 해결 방법을 공유하려 합니다.
