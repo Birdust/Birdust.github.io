@@ -4,6 +4,21 @@
 <html lang="{{ site.Language.Locale | default "ko" }}" id="top">
 {{- partial "header.html" . -}}
 <body class="home">
+  {{- /* 그래프 모드 선택은 첫 페인트 전에 붙여야 화면이 깜빡이지 않는다. ?view=graph / ?view=classic 주소로도 고를 수 있다 */}}
+  <script>
+    (function () {
+      var v = null;
+      try { v = new URLSearchParams(location.search).get("view"); } catch (e) {}
+      try {
+        if (v === "graph" || v === "classic") localStorage.setItem("dust-view", v);
+        else v = localStorage.getItem("dust-view");
+      } catch (e) {}
+      if (v === "graph") document.documentElement.setAttribute("data-view", "graph");
+    })();
+  </script>
+  {{- with resources.Get "css/graph.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
   <div class="topbar">
     <div class="brand"><strong>{{ site.Title }}</strong><span class="muted">{{ strings.TrimSuffix "/" (strings.TrimPrefix "https://" site.BaseURL) }}</span></div>
     <nav class="bracket-nav" aria-label="사이트">
@@ -12,6 +27,7 @@
       {{- range site.Params.social }}
       <a href="{{ .url }}">[{{ .name }}]</a>
       {{- end }}
+      <button type="button" class="view-toggle" data-view-toggle aria-pressed="false">[<span class="vt-box" aria-hidden="true"></span>Graph mode]</button>
     </nav>
   </div>
 
@@ -102,5 +118,8 @@
       {{ partial "footer.html" . }}
     </main>
   </div>
+
+  {{ partial "graph-mode.html" . }}
+  {{- with resources.Get "js/graph.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}
 </body>
 </html>
