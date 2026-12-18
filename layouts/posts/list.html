@@ -1,0 +1,31 @@
+{{ define "main" }}
+{{- /* All posts: 카테고리별로 나누고 그 안에서 시리즈를 묶는다. 카테고리 순서는 hugo.toml params.categories를 따른다. */ -}}
+{{- $all := slice -}}
+{{- range .Pages }}{{ if not (in ($.Site.Params.excludedTypes | default (slice "page")) .Type) }}{{ $all = $all | append . }}{{ end }}{{ end -}}
+<div class="term-head">
+  <div class="term-kind">전체</div>
+  <h1>All posts <span class="meta">글 {{ len $all }}편</span></h1>
+</div>
+{{- $order := .Site.Params.categories | default slice }}
+{{- $used := slice }}
+{{- range $order }}
+  {{- $cat := . }}
+  {{- $pages := slice }}
+  {{- range $all }}{{ if in .Params.categories $cat }}{{ $pages = $pages | append . }}{{ end }}{{ end }}
+  {{- with $pages }}
+  {{- $used = $used | append . }}
+  <section class="cat-group">
+    <h2 class="cat-title"><a href="{{ (printf "/categories/%s/" (urlize $cat)) | relURL }}">{{ $cat }}</a> <span class="meta">{{ len . }}편</span></h2>
+    {{ partial "post-list.html" . }}
+  </section>
+  {{- end }}
+{{- end }}
+{{- $rest := slice }}
+{{- range $all }}{{ if not (in $used .) }}{{ $rest = $rest | append . }}{{ end }}{{ end }}
+{{- with $rest }}
+  <section class="cat-group">
+    <h2 class="cat-title">기타 <span class="meta">{{ len . }}편</span></h2>
+    {{ partial "post-list.html" . }}
+  </section>
+{{- end }}
+{{ end }}

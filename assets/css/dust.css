@@ -14,6 +14,7 @@
   --muted: #555555;
   --btn: #efefef;
   --glow: none;
+  --font-size-base: 16px;  /* archie 기본 15px. 메뉴와 목록 글씨를 한 단계 키운다 */
 
   /* archie 강조색(빨강·보라)을 Boring 팔레트(파랑·검정)로 바꾼다 */
   --color-primary: #0000ee;
@@ -218,7 +219,7 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 .body { max-width: 720px; }
 .body p, .body li, .body td, .body th, .body blockquote, .title .subtitle {
   font-family: var(--read);
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.8;
   letter-spacing: -0.01em;
   word-break: keep-all;
@@ -228,7 +229,7 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 .body blockquote { font-style: normal; }          /* 한글 기울임꼴은 글자를 억지로 눕혀 읽기 힘들다 */
 .body blockquote p { margin: 0; }
 .body code { font-size: 0.88em; }
-.body pre code { font-size: 14px; }
+.body pre code { font-size: 15px; }
 .body h2 { margin-top: 2.4em; }
 
 .dust-footer {
@@ -283,3 +284,18 @@ html[data-mode="crt"] body::after {
   .mode-toggle, .retro-btn, html[data-mode="crt"] body::after { display: none; }
   html[data-mode="crt"] body { color: #000; text-shadow: none; background: #fff; }
 }
+
+/* 카테고리/태그 목록: 제목 위 작은 분류 이름, 시리즈는 한 묶음 */
+.term-head { margin-bottom: 1.6rem; }
+.term-head .term-kind { font-size: 13px; color: var(--muted); letter-spacing: 0.05em; }
+.term-head h1 { margin: 0.1rem 0 0; }
+.term-list > li { margin-bottom: 0.9rem; line-height: 1.6; }
+.series-group .sg-head { font-weight: 700; }
+.series-group .sg-head a { color: inherit; }
+.sg-list { list-style: none; margin: 0.4rem 0 0.2rem; padding: 0 0 0 1rem; border-left: 2px solid var(--muted); }
+.sg-list li { text-indent: 0; margin: 0.25rem 0; font-size: 0.95em; }
+.sg-list li::before { content: none; }
+.sg-list .sg-no { display: inline-block; min-width: 1.6em; color: var(--muted); }
+.cat-group { margin-bottom: 2rem; }
+.cat-title { font-size: 1.15rem; margin: 0 0 0.6rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--color-text); }
+.cat-title a { color: inherit; }

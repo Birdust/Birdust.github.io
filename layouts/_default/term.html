@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{- /* 카테고리/태그 한 개의 글 목록. 같은 시리즈 글은 한 묶음으로 모아 편 번호 순으로 보여 준다. */ -}}
+{{- $kind := cond (eq .Data.Plural "categories") "카테고리" "태그" -}}
+{{- $pages := slice -}}
+{{- range .Pages }}{{ if not (in ($.Site.Params.excludedTypes | default (slice "page")) .Type) }}{{ $pages = $pages | append . }}{{ end }}{{ end -}}
+<div class="term-head">
+  <div class="term-kind">{{ $kind }}</div>
+  <h1>{{ .Title }} <span class="meta">글 {{ len $pages }}편</span></h1>
+</div>
+
+{{ partial "post-list.html" $pages }}
+{{ end }}
