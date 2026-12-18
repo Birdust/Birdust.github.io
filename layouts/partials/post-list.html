@@ -1,0 +1,37 @@
+{{- /* 글 목록 한 묶음. 넘겨받은 글(날짜 내림차순)을 그리되 같은 시리즈 글은 한 묶음으로 모아 편 번호 순으로 보여 준다.
+     카테고리/태그 화면(term.html)과 All posts 화면(posts/list.html)이 같이 쓴다. */ -}}
+{{- $pages := . -}}
+{{- $seen := slice }}
+<ul class="posts term-list">
+  {{- range $pages }}
+  {{- $series := "" }}{{ $seriesURL := "" }}
+  {{- with .GetTerms "series" }}{{ with index . 0 }}{{ $seriesURL = .RelPermalink }}{{ end }}{{ end }}
+  {{- with .Params.series }}{{ $series = index . 0 }}{{ end }}
+  {{- if not $series }}
+  <li class="post">
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a> <span class="meta">{{ dateFormat ":date_medium" .Date }}{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}</span>
+  </li>
+  {{- else if not (in $seen $series) }}
+  {{- $seen = $seen | append $series }}
+  {{- $members := slice }}
+  {{- /* 편 번호는 제목의 (N)에서 읽는다. 날짜가 같은 글이 있어도 순서가 섞이지 않게 번호로 줄 세운다. */ -}}
+  {{- range sort $pages "Date" "asc" }}{{ if and .Params.series (eq (index .Params.series 0) $series) }}
+    {{- $no := 0 }}{{ with findRESubmatch `\((\d+)\)` .Title 1 }}{{ $no = int (index (index . 0) 1) }}{{ end }}
+    {{- $members = $members | append (dict "no" $no "page" .) }}{{ end }}{{ end }}
+  {{- $members = sort $members "no" "asc" }}
+  <li class="post series-group">
+    <span class="sg-head"><a href="{{ $seriesURL }}">{{ $series }}</a> <span class="meta">시리즈 {{ len $members }}편</span></span>
+    <ol class="sg-list">
+      {{- range $members }}{{ with .page }}
+      {{- $m := findRESubmatch `^.*?\((\d+)\)\s*(.+)$` .Title 1 }}
+      <li>
+        {{- if $m }}<span class="sg-no">{{ index (index $m 0) 1 }}</span><a href="{{ .RelPermalink }}">{{ index (index $m 0) 2 }}</a>
+        {{- else }}<span class="sg-no">·</span><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+        <span class="meta">{{ dateFormat ":date_medium" .Date }}{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}</span>
+      </li>
+      {{- end }}{{ end }}
+    </ol>
+  </li>
+  {{- end }}
+  {{- end }}
+</ul>
