@@ -4,7 +4,7 @@ date: 2026-12-18T10:00:00+09:00
 draft: true
 categories: ["Dev"]
 series: ["배송 드론의 목적지 찾기 대소동"]
-tags: ["드론", "연구과제", "컴퓨터비전", "YOLO"]
+tags: ["드론", "연구과제", "컴퓨터비전"]
 description: "자율 배송 드론의 최적 착륙지를 찾는 연구과제 기록"
 cover: "/images/drone-series/01-three-stages.svg"
 ---
@@ -74,28 +74,9 @@ cover: "/images/drone-series/01-three-stages.svg"
 
 ![GPS로 목적지 근처까지 가고 스테레오 카메라로 착륙 위치를 찾고 라이다로 이륙 전 주변을 확인하는 세 단계](/images/drone-series/01-three-stages.svg)
 
-### YOLO로 시작한 착륙 지점 찾기
-
-착륙 지점을 선택하는 방법으로 **YOLO**를 고른 것은 그 당시 사진 속 물체를 찾아내는 **객체 탐지**(object detection) 분야에서 가장 유명하고 많은 사람이 쓰는 프로젝트였고 참고할 자료도 많았기 때문입니다. 또 처리 속도가 빠르고 인식 정확도도 높았습니다.
-
-YOLO(You Only Look Once)는 사진 한 장을 신경망에 한 번 통과시켜 그 안의 물체마다 **상자**(bounding box)와 이름과 **신뢰도**(confidence)를 한꺼번에 내놓는 객체 탐지 모델입니다. 사진을 여러 조각으로 잘라 조각마다 따로 묻는 방식보다 훨씬 빨라서 영상을 실시간으로 처리해야 하는 곳에 많이 씁니다. 공개된 가중치는 COCO라는 데이터셋으로 사람 / 자동차 / 자전거 같은 80가지 물체를 이미 배워 둔 상태라 내려받으면 바로 쓸 수 있습니다.
-
-![촬영 영상에서 YOLO가 사람과 차 상자를 찾고 상자를 착륙 불가능 지점으로 칠한 뒤 남은 곳에 안전 반경 원을 놓는 계획](/images/drone-series/06-yolo-plan.svg)
-
-```text
-영상 한 장을 YOLO에 넣는다
-나온 상자마다 그 안을 착륙 불가능 지점으로 칠한다
-화면 가운데부터 바깥으로 넓혀 가며
-    안전 반경 원이 칠한 곳과 겹치지 않는 첫 지점을 찾는다
-찾으면 그 자리가 착륙 지점이고 끝까지 없으면 착륙하지 못한다.
-```
-
-계획은 단순했습니다. 장애물이 없는 곳이 착륙지라면 장애물만 찾으면 됩니다.
-
 ## 참고
 
 - [Stereolabs: ZED 2i](https://www.stereolabs.com/products/zed-2)
 - [GPS.gov: GPS Accuracy](https://archive.gps.gov/systems/gps/performance/accuracy/)
-- Redmon J. and Farhadi A. *YOLOv3: An Incremental Improvement*. [arXiv:1804.02767](https://arxiv.org/abs/1804.02767)
 - Chatzikalymnios E. and Moustakas K. *Landing Site Detection for Autonomous Rotor Wing UAVs Using Visual and Structural Information*. Journal of Intelligent and Robotic Systems 2022. [doi:10.1007/s10846-021-01544-6](https://doi.org/10.1007/s10846-021-01544-6)
 - Loureiro G. et al. *Emergency Landing Spot Detection Algorithm for Unmanned Aerial Vehicles*. Remote Sensing 2021. [doi:10.3390/rs13101930](https://doi.org/10.3390/rs13101930)
