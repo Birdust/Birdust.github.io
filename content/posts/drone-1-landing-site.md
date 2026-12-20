@@ -1,7 +1,7 @@
 ---
 title: "배송 드론의 목적지 찾기 대소동 (1) 최적 착륙지를 찾아서"
 date: 2026-12-18T10:00:00+09:00
-draft: true
+draft: false
 categories: ["Dev"]
 series: ["배송 드론의 목적지 찾기 대소동"]
 tags: ["드론", "연구과제", "컴퓨터비전"]
