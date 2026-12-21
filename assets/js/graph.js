@@ -6,8 +6,9 @@
 //   태그 점은 여러 글이 같이 쓰면 하나만 두므로, 다른 묶음의 글끼리 태그로 이어진 선이 저절로 생긴다.
 //
 // 배치
-// - 힘 배치(force layout)를 페이지를 열 때 한 번 미리 돌린다. 모든 노드는 서로 밀어내고(반발력) 선은 용수철처럼 당긴다.
-//   씨앗이 고정된 난수를 써서 새로고침해도 모양이 같다. 노드가 100개 안쪽이라 수십 ms면 끝난다.
+// - 시리즈 별자리: 시리즈 하나를 작은 원으로 보고, 그 원 위에 글을 차례대로 고르게 놓는다. 점선이 차례를 이어 별자리가 된다.
+//   시리즈 원과 시리즈 없는 글은 자기 카테고리 쪽으로 당기고, 원 가장자리끼리 밀어내 겹치지 않게 힘 배치를 돌린다.
+//   태그 점은 그리지 않는다(자리만 이어진 글들의 가운데에 둔다). 씨앗이 고정된 난수라 새로고침해도 모양이 같다.
 //
 // 화면
 // - 캔버스는 화면에 고정해 두고 카메라(가운데 좌표 + 배율)만 움직인다.
@@ -124,72 +125,86 @@
       n.family = set;
     });
 
-    layout(nodes, edges);
+    layout(nodes);
     return { nodes: nodes, edges: edges, byId: byId, cats: data.cats };
   }
 
-  function layout(nodes, edges) {
-    var rnd = seeded(20261217);
-    var hubs = nodes.filter(function (n) { return n.type === "hub"; });
-    var R = 300;
 
-    // 처음 자리: 허브는 원 위에, 나머지는 부모 근처에 흩어 둔다
-    nodes.forEach(function (n) { n.x = (rnd() - 0.5) * 40; n.y = (rnd() - 0.5) * 40; });
-    hubs.forEach(function (h, i) {
-      var a = (i / hubs.length) * Math.PI * 2 - Math.PI / 2 + 0.4;
-      h.x = Math.cos(a) * R; h.y = Math.sin(a) * R * 0.72;
+  // ---------- 배치 ----------
+  function others(n) { return n.links.map(function (e) { return e.a === n ? e.b : e.a; }); }
+
+  // 태그 점은 그리지 않지만 자리는 있어야 하므로 이어진 글들의 가운데에 둔다
+  function parkTags(nodes) {
+    nodes.forEach(function (t) {
+      if (t.type !== "tag") return;
+      var ps = others(t), x = 0, y = 0;
+      ps.forEach(function (p) { x += p.x; y += p.y; });
+      t.x = x / (ps.length || 1); t.y = y / (ps.length || 1);
     });
-    for (var pass = 0; pass < 3; pass++) {
-      edges.forEach(function (e) {
-        if (e.kind === "root") return;
-        var parent = e.a, child = e.b;
-        if (child.placed) return;
-        var a = rnd() * Math.PI * 2, r = e.kind === "tag" ? 40 : e.kind === "seq" ? 60 : 90;
-        child.x = parent.x + Math.cos(a) * r; child.y = parent.y + Math.sin(a) * r;
-        child.placed = true;
-      });
-    }
+  }
+  function finish(nodes, rnd) { nodes.forEach(function (n) { n.phase = rnd() * Math.PI * 2; n.wob = 0.6 + rnd(); }); }
 
-    var REST = { root: 290, series: 120, post: 78, tag: 46, seq: 70 };
-    var STIFF = { root: 0.02, series: 0.05, post: 0.06, tag: 0.04, seq: 0.01 };
-    var N = nodes.length, ITER = 420;
+  // 시리즈 별자리: 시리즈 하나를 작은 원 위에 글을 고르게 놓은 별자리로 만들고, 별자리끼리만 힘으로 배치한다
+  function layout(nodes) {
+    var rnd = seeded(20261217);
+    var root = nodes.filter(function (n) { return n.type === "root"; })[0];
+    var hubs = nodes.filter(function (n) { return n.type === "hub"; });
+    var units = [];
+    hubs.forEach(function (h) {
+      h.r = 12;
+      others(h).forEach(function (k) {
+        if (k.type === "series") {
+          var ps = others(k).filter(function (o) { return o.type === "post"; });
+          k.r = 22 + ps.length * 7; k.ps = ps; k.hub = h; units.push(k);
+        } else if (k.type === "post") { k.r = 16; k.ps = null; k.hub = h; units.push(k); }
+      });
+    });
+    hubs.forEach(function (h, i) { var a = i / hubs.length * Math.PI * 2 - Math.PI / 2; h.x = Math.cos(a) * 160; h.y = Math.sin(a) * 160; });
+    units.forEach(function (u) { u.x = u.hub.x + (rnd() - 0.5) * 120; u.y = u.hub.y + (rnd() - 0.5) * 120; });
+    root.x = 0; root.y = 0; root.r = 8;
+    var bodies = [root].concat(hubs, units);
+    var N = bodies.length, ITER = 500;
     for (var it = 0; it < ITER; it++) {
-      var heat = 1 - it / ITER;
-      for (var i = 0; i < N; i++) { nodes[i].fx = 0; nodes[i].fy = 0; }
-      for (i = 0; i < N; i++) {           // 반발력: 가까울수록 세게 밀어낸다
-        var p = nodes[i];
-        for (var j = i + 1; j < N; j++) {
-          var q = nodes[j];
-          var dx = p.x - q.x, dy = p.y - q.y;
-          var d2 = dx * dx + dy * dy + 0.01;
-          if (d2 > 160000) continue;
-          var f = (1400 * p.mass * q.mass) / d2;
-          var d = Math.sqrt(d2);
+      var heat = 1 - it / ITER, i, j, p, q;
+      for (i = 0; i < N; i++) { bodies[i].fx = 0; bodies[i].fy = 0; }
+      for (i = 0; i < N; i++) {
+        p = bodies[i];
+        for (j = i + 1; j < N; j++) {
+          q = bodies[j];
+          var dx = p.x - q.x, dy = p.y - q.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+          var gap = Math.max(d - p.r - q.r, 4);
+          var f = 900 / (gap * gap) + (gap < 18 ? (18 - gap) * 0.6 : 0);   // 원 가장자리끼리 거리로 밀어낸다(겹치지 않게)
           dx /= d; dy /= d;
-          p.fx += dx * f / p.mass; p.fy += dy * f / p.mass;
-          q.fx -= dx * f / q.mass; q.fy -= dy * f / q.mass;
+          p.fx += dx * f; p.fy += dy * f; q.fx -= dx * f; q.fy -= dy * f;
         }
       }
-      edges.forEach(function (e) {        // 용수철: 정해진 길이로 당기거나 민다
-        var dx = e.b.x - e.a.x, dy = e.b.y - e.a.y;
-        var d = Math.sqrt(dx * dx + dy * dy) || 0.01;
-        var f = (d - REST[e.kind]) * STIFF[e.kind];
-        dx /= d; dy /= d;
-        e.a.fx += dx * f * (e.b.mass / (e.a.mass + e.b.mass)) * 2;
-        e.a.fy += dy * f * (e.b.mass / (e.a.mass + e.b.mass)) * 2;
-        e.b.fx -= dx * f * (e.a.mass / (e.a.mass + e.b.mass)) * 2;
-        e.b.fy -= dy * f * (e.a.mass / (e.a.mass + e.b.mass)) * 2;
+      units.forEach(function (u) {   // 별자리는 자기 카테고리 쪽으로
+        var h = u.hub, dx = u.x - h.x, dy = u.y - h.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+        var f = (d - (u.r + h.r + 26)) * 0.05; dx /= d; dy /= d;
+        u.fx -= dx * f; u.fy -= dy * f; h.fx += dx * f * 0.4; h.fy += dy * f * 0.4;
       });
-      var cap = 18 * heat + 0.5;
+      hubs.forEach(function (h) {    // 카테고리는 가운데 쪽으로
+        h.fx -= h.x * 0.01; h.fy -= h.y * 0.01;
+      });
+      var cap = 14 * heat + 0.3;
       for (i = 0; i < N; i++) {
-        p = nodes[i];
-        if (p.type === "root") continue;
-        p.fx -= p.x * 0.004; p.fy -= p.y * 0.006;   // 가운데로 살짝 모은다(가로로 조금 더 넓게)
-        p.x += clamp(p.fx, -cap, cap);
-        p.y += clamp(p.fy, -cap, cap);
+        p = bodies[i];
+        if (p === root) continue;
+        p.fx -= p.x * 0.004; p.fy -= p.y * 0.004;
+        p.x += clamp(p.fx, -cap, cap); p.y += clamp(p.fy, -cap, cap);
       }
     }
-    nodes.forEach(function (n) { n.phase = rnd() * Math.PI * 2; n.wob = 0.6 + rnd(); });
+    // 시리즈 원 위에 글을 차례대로 고르게 놓는다(점선으로 이어져 별자리 모양이 된다)
+    units.forEach(function (u) {
+      if (!u.ps) return;
+      var a0 = Math.atan2(u.y - u.hub.y, u.x - u.hub.x) + Math.PI;   // 첫 글은 카테고리 쪽에서 시작
+      u.ps.forEach(function (p, k) {
+        var a = a0 + k / u.ps.length * Math.PI * 2;
+        p.x = u.x + Math.cos(a) * (u.r - 8); p.y = u.y + Math.sin(a) * (u.r - 8);
+      });
+    });
+    parkTags(nodes);
+    finish(nodes, rnd);
   }
 
   // ---------- 그리기 ----------
@@ -285,6 +300,7 @@
     }
 
     function isShown(n) {
+      if (n.type === "tag") return false;   // 태그 점은 그리지 않는다
       if (level === "all") return true;
       if (level === "cat") return n.type === "root" || n.type === "hub";
       return n.type === "root" || n.type === "hub" || n.type === "series";
