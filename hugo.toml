@@ -42,6 +42,9 @@ summaryLength = 40
   googleSiteVerification = ""
   naverSiteVerification = ""
 
+  # 방문 통계 GoatCounter 계정 이름. 통계 화면은 https://<이름>.goatcounter.com
+  goatcounter = "birdust"
+
   # 메인 사이드바
   homeTitle = ["Blog"]
   tagline = ""  # 사이드바 제목 아래 한 줄 문구. 비우면 숨긴다
