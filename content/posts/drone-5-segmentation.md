@@ -1,7 +1,7 @@
 ---
 title: "배송 드론의 목적지 찾기 대소동 (5) 물체가 아닌 착륙할 땅을 보기"
 date: 2026-12-18T14:00:00+09:00
-draft: true
+draft: false
 categories: ["Dev"]
 series: ["배송 드론의 목적지 찾기 대소동"]
 tags: ["드론", "연구과제", "컴퓨터비전", "포인트클라우드", "Kimera", "시맨틱세그멘테이션", "DeepLab", "Cityscapes"]
