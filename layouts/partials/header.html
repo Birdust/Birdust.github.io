@@ -22,6 +22,10 @@
 	{{- with .Site.Params.naverSiteVerification }}
 	<meta name="naver-site-verification" content="{{ . }}" />
 	{{- end }}
+	{{- /* 방문 통계. hugo.toml [params] goatcounter에 계정 이름을 넣으면 나온다 */ -}}
+	{{- with .Site.Params.goatcounter }}
+	<script data-goatcounter="https://{{ . }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+	{{- end }}
 	<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{if .IsPage}}{{ .Summary }}{{ else }}{{ with .Site.Params.description }}{{ . }}{{ end }}{{ end }}{{ end }}" />
 	{{- $ogImage := "" -}}
 	{{- if .IsPage -}}
