@@ -56,7 +56,7 @@ Bitmap Heap Scan on history
   Heap Blocks: exact=… lossy=(대부분)
 ```
 
-처음에는 이 재검사가 느려진 원인이라고 봤습니다. 그래서 원인 분석용 개발 서버(약 3500만 행 / 테이블 약 4GB)에서 `work_mem`만 바꿔 가며 같은 쿼리를 재 봤습니다.
+처음에는 이 재검사가 느려진 원인이라고 봤습니다. 그래서 원인 분석용 개발 서버(약 3500만 행 / 테이블 약 4GB)에서 `work_mem`만 바꿔 가며 같은 쿼리를 측정해 봤습니다.
 
 ![work_mem 값별 exact와 lossy 블록 수와 실행 시간](/images/index-series/11-workmem-lossy.png)
 
