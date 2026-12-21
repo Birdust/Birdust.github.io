@@ -38,6 +38,10 @@ summaryLength = 40
   customCSS = ["css/dust.css"]
   customJS = ["js/mode.js"]
 
+  # 검색엔진 소유 확인 값. Google Search Console / 네이버 서치어드바이저에서 HTML 태그 방식으로 받은 content 값만 넣는다
+  googleSiteVerification = ""
+  naverSiteVerification = ""
+
   # 메인 사이드바
   homeTitle = ["Blog"]
   tagline = ""  # 사이드바 제목 아래 한 줄 문구. 비우면 숨긴다
