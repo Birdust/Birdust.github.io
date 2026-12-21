@@ -11,6 +11,8 @@ cover: "/images/what-happens-when/2-02-omnibox-flow.svg"   # 메인 카드 그�
 
 > 면접 단골 질문인 주소창에 google.com을 입력하고 엔터를 누르면 무슨 일이 생기나를 [what-happens-when](https://github.com/alex/what-happens-when) 저장소를 따라 공부해 보는 시리즈입니다.
 >
+> 이 시리즈는 어찌 보면 간단한 주제를 바닥까지 파고듭니다. 읽다 보면 지나치게 깊이 들어가는 부분이 있을 수 있습니다.
+>
 > 2편은 엔터를 누른 뒤 브라우저가 주소창 글자로 요청할 URL을 만들기까지 정리했습니다.
 
 ## 1. 엔터 다음에 브라우저가 하는 일
