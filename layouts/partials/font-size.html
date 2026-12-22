@@ -1,0 +1,47 @@
+{{- /* 글 본문 글씨 크기 조절. 오른쪽 아래 [가] 버튼을 누르면 네 단계 중 하나를 고른다. 고른 값은 다음 글에서도 유지한다 */ -}}
+<script>
+  (function () {
+    var s = null;
+    try { s = localStorage.getItem("dust-font"); } catch (e) {}
+    if (s) document.documentElement.setAttribute("data-font", s);
+  })();
+</script>
+<div class="font-size" id="font-size">
+  <div class="font-size-panel" id="font-size-panel" role="group" aria-label="글씨 크기" hidden>
+    <button type="button" data-font="s" style="font-size:14px">가</button>
+    <button type="button" data-font="m" style="font-size:17px">가</button>
+    <button type="button" data-font="l" style="font-size:20px">가</button>
+    <button type="button" data-font="xl" style="font-size:23px">가</button>
+  </div>
+  <button type="button" class="font-size-open" aria-expanded="false" aria-controls="font-size-panel" aria-label="글씨 크기 조절">가<small>가</small></button>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var box = document.getElementById("font-size");
+    var panel = document.getElementById("font-size-panel");
+    var open = box.querySelector(".font-size-open");
+    function mark() {
+      var cur = root.getAttribute("data-font") || "m";
+      panel.querySelectorAll("button").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.font === cur ? "true" : "false");
+      });
+    }
+    function toggle(show) {
+      panel.hidden = !show;
+      open.setAttribute("aria-expanded", show ? "true" : "false");
+    }
+    open.addEventListener("click", function () { toggle(panel.hidden); });
+    panel.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      var v = b.dataset.font;
+      if (v === "m") root.removeAttribute("data-font"); else root.setAttribute("data-font", v);
+      try { if (v === "m") localStorage.removeItem("dust-font"); else localStorage.setItem("dust-font", v); } catch (err) {}
+      mark();
+    });
+    document.addEventListener("click", function (e) { if (!box.contains(e.target)) toggle(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") toggle(false); });
+    mark();
+  })();
+</script>
