@@ -203,6 +203,9 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 .series-box li { margin: 0.15rem 0; text-indent: 0; }
 .series-box li::before { content: none; }
 .series-box a { color: var(--link); border: 0; text-decoration: underline; text-underline-offset: 2px; }
+/* 긴 제목 전체가 파란 덩어리로 덮이지 않게 밑줄만 굵게. 누른 뒤 남는 포커스도 같은 모양 */
+.series-box a:hover, .series-box a:focus { background: none; color: var(--link); outline: 0; text-decoration-thickness: 2px; }
+.series-box a:focus-visible { outline: 1px dashed var(--link); outline-offset: 2px; }
 .post-foot { border-top: 1px solid var(--color-text); margin-top: 3rem; padding-top: 1rem; font-size: 14px; }
 .post-foot .tags { margin: 0.25rem 0 1rem; }
 .post-foot .tags { gap: 4px 16px; }
