@@ -219,7 +219,7 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 .body { max-width: 720px; }
 .body p, .body li, .body td, .body th, .body blockquote, .title .subtitle {
   font-family: var(--read);
-  font-size: 18px;
+  font-size: var(--read-size, 18px);
   line-height: 1.8;
   letter-spacing: -0.01em;
   word-break: keep-all;
@@ -229,7 +229,7 @@ header .main a:hover { background: none; color: var(--link); outline: 0; }
 .body blockquote { font-style: normal; }          /* 한글 기울임꼴은 글자를 억지로 눕혀 읽기 힘들다 */
 .body blockquote p { margin: 0; }
 .body code { font-size: 0.88em; }
-.body pre code { font-size: 15px; }
+.body pre code { font-size: calc(var(--read-size, 18px) - 3px); }
 .body h2 { margin-top: 2.4em; }
 
 .dust-footer {
@@ -272,16 +272,33 @@ html[data-mode="crt"] body::after {
   box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.25);
 }
 
+/* ---------- 글씨 크기 조절 (layouts/partials/font-size.html) ---------- */
+html[data-font="s"]  { --read-size: 16px; }
+html[data-font="l"]  { --read-size: 20px; }
+html[data-font="xl"] { --read-size: 22px; }
+.font-size { position: fixed; right: 16px; bottom: 16px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.font-size button { font-family: var(--read); color: var(--ink); background: var(--btn); border: 1px solid var(--color-text); cursor: pointer; }
+.font-size-open { width: 44px; height: 44px; font-size: 17px; box-shadow: 3px 3px 0 var(--color-text); line-height: 1; }
+.font-size-open small { font-size: 11px; }
+.font-size-open[aria-expanded="true"] { box-shadow: none; transform: translate(3px, 3px); }
+.font-size-panel { display: flex; background: var(--color-background, #fff); border: 1px solid var(--color-text); box-shadow: 3px 3px 0 var(--color-text); }
+.font-size-panel[hidden] { display: none; }
+.font-size-panel button { width: 44px; height: 44px; border: 0; border-right: 1px solid var(--color-text); background: transparent; line-height: 1; }
+.font-size-panel button:last-child { border-right: 0; }
+.font-size-panel button[aria-pressed="true"] { background: var(--ink); color: var(--color-background, #fff); }
+
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 720px) {
   .topbar, .home-layout { padding-inline: 16px; }
   .sidebar { max-width: none; }
   .card-grid { grid-template-columns: minmax(0, 1fr); }
+  /* 넓은 표가 페이지 전체를 옆으로 밀지 않게 표 안에서만 옆으로 넘긴다 */
+  .body table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
 
 /* ---------- 인쇄: 토글·효과 없이 Light로 ---------- */
 @media print {
-  .mode-toggle, .retro-btn, html[data-mode="crt"] body::after { display: none; }
+  .mode-toggle, .retro-btn, .font-size, html[data-mode="crt"] body::after { display: none; }
   html[data-mode="crt"] body { color: #000; text-shadow: none; background: #fff; }
 }
 
