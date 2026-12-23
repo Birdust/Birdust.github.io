@@ -325,3 +325,36 @@ html[data-font="xl"] { --read-size: 22px; }
 .post-content figure img { display: block; margin: 0; }
 .post-content figure figcaption { display: table-caption; caption-side: bottom; margin-top: 6px; font-size: 14px; color: var(--muted); text-align: center; }
 .post-content figure figcaption p { margin: 0; }
+
+/* Explorer: 옛 탐색기 창. 시리즈는 폴더, 글은 파일 아이콘이나 대표 그림 썸네일 */
+.content:has(.explorer) { max-width: 1200px; max-inline-size: 1200px; }
+.explorer [hidden] { display: none !important; }
+.xp { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--color-background, #fff); }
+.xp-title { display: flex; justify-content: space-between; padding: 4px 8px; background: var(--link); color: #fff; font-weight: 700; }
+.xp-tools { display: flex; gap: 8px; padding: 8px; border-bottom: 1px solid var(--ink); }
+.xp-tools [aria-pressed="true"] { box-shadow: none; transform: translate(2px, 2px); }
+.xp-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; padding: 14px; min-height: 300px; align-content: start; }
+.xp-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; font: inherit; font-size: 12px; text-align: center; color: var(--ink); background: none; border: 1px dotted transparent; cursor: pointer; text-decoration: none; }
+.xp-item:hover, .xp-item:focus-visible { border-color: var(--link); background: color-mix(in srgb, var(--link) 15%, transparent); outline: 0; }
+.xp-icon { width: 48px; height: 44px; color: var(--ink); }
+.xp-thumb { width: 64px; height: 48px; border: 1px solid var(--ink); background: #fff; }
+.xp-thumb img { width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; margin: 0; }
+.xp-name { line-height: 1.35; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.xp-kind, .xp-date, .xp-cat, .xp-head { display: none; }
+.xp-status { padding: 4px 8px; border-top: 1px solid var(--ink); font-size: 12px; }
+.xp[data-view="details"] .xp-head { display: grid; }
+.xp[data-view="details"] .xp-body { display: block; padding: 0; }
+.xp[data-view="details"] .xp-head,
+.xp[data-view="details"] .xp-item { grid-template-columns: 1fr 90px 100px 120px; gap: 12px; padding: 4px 10px; text-align: left; font-size: 13px; }
+.xp[data-view="details"] .xp-head { border-bottom: 1px solid var(--ink); font-weight: 700; font-size: 13px; }
+.xp[data-view="details"] .xp-item { display: grid; align-items: center; width: 100%; box-sizing: border-box; }
+.xp[data-view="details"] .xp-item > :is(svg, .xp-thumb) { display: none; }
+.xp[data-view="details"] .xp-kind, .xp[data-view="details"] .xp-date, .xp[data-view="details"] .xp-cat { display: block; color: var(--muted); }
+.xp[data-view="details"] .xp-name { -webkit-line-clamp: 1; }
+
+.explorer svg.xp-icon { width: 48px; height: 44px; max-width: none; max-height: none; }
+.explorer a.xp-item { border: 1px dotted transparent; text-decoration: none; }
+
+/* 메인 왼쪽 위 Dust: 눌러도 메인으로 온다. 다른 페이지 머리말 Dust처럼 평소엔 글자색 / 올리면 파랗게 */
+.home a.brand-home { color: var(--color-text); background: none; text-decoration: none; }
+.home a.brand-home:hover { color: var(--link); background: none; }
