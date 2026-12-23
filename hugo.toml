@@ -80,6 +80,6 @@ summaryLength = 40
   weight = 3
 
 [[menu.main]]
-  name = "Tags"
-  url = "/tags/"
+  name = "Explorer"
+  url = "/explorer/"
   weight = 4

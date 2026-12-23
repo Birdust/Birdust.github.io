@@ -20,10 +20,11 @@
   <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
   {{- end }}
   <div class="topbar">
-    <div class="brand"><strong>{{ site.Title }}</strong><span class="muted">{{ strings.TrimSuffix "/" (strings.TrimPrefix "https://" site.BaseURL) }}</span></div>
+    <div class="brand"><a href="{{ "/" | relURL }}" class="brand-home"><strong>{{ site.Title }}</strong></a><span class="muted">{{ strings.TrimSuffix "/" (strings.TrimPrefix "https://" site.BaseURL) }}</span></div>
     <nav class="bracket-nav" aria-label="사이트">
       <a href="{{ "posts/" | relURL }}">[All posts]</a>
       <a href="{{ "about/" | relURL }}">[About]</a>
+      <a href="{{ "explorer/" | relURL }}">[Explorer]</a>
       {{- range site.Params.social }}
       <a href="{{ .url }}">[{{ .name }}]</a>
       {{- end }}
@@ -60,7 +61,7 @@
         <a href="{{ printf "categories/%s/" (urlize .) | relURL }}">[{{ . }}]</a>
         {{- end }}
         {{- end }}
-        <a href="{{ "tags/" | relURL }}">&lt;Tags&gt;</a>
+        <a href="{{ "explorer/" | relURL }}">&lt;Explorer&gt;</a>
       </nav>
 
       <div class="sidebar-actions">

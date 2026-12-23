@@ -1,0 +1,36 @@
+{{ define "main" }}
+{{- /* Explorer: 옛 탐색기 창처럼 시리즈는 폴더, 따로 쓴 글은 파일로 보여 준다. 동작은 assets/js/explorer.js */ -}}
+{{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+{{- $seen := slice -}}
+<div class="explorer">
+  <div class="term-head"><div class="term-kind">전체</div><h1>Explorer <span class="meta">글 {{ len $posts }}편</span></h1></div>
+  <div class="xp" data-xp data-view="icons">
+    <div class="xp-title"><span>C:\Dust\<span data-xp-path>Posts</span></span><span class="xp-btns">_ □ ×</span></div>
+    <div class="xp-tools">
+      <button type="button" class="retro-btn" data-xp-up disabled>↑ 위로</button>
+      <button type="button" class="retro-btn" data-xp-mode="icons" aria-pressed="true">큰 아이콘</button>
+      <button type="button" class="retro-btn" data-xp-mode="details" aria-pressed="false">자세히</button>
+    </div>
+    <div class="xp-head"><span>이름</span><span>종류</span><span>날짜</span><span>카테고리</span></div>
+    <div class="xp-body">
+      {{- range $posts }}
+      {{- $s := "" }}{{ with .Params.series }}{{ $s = index . 0 }}{{ end }}
+      {{- if and $s (not (in $seen $s)) }}{{ $seen = $seen | append $s }}
+      {{- $members := where $posts "Params.series" "intersect" (slice $s) }}
+      <button type="button" class="xp-item" data-xp-open="{{ $s }}">
+        <svg class="xp-icon" viewBox="0 0 48 40" aria-hidden="true"><path d="M2 6h16l4 5h24v27H2z" fill="#f4d35e" stroke="currentColor" stroke-width="2"/><path d="M2 14h44" stroke="currentColor" stroke-width="2"/></svg>
+        <span class="xp-name">{{ $s }}</span><span class="xp-kind">폴더 {{ len $members }}편</span><span class="xp-date">{{ .Date.Format "2006-01-02" }}</span><span class="xp-cat">{{ with .Params.categories }}{{ index . 0 }}{{ end }}</span>
+      </button>
+      {{- end }}
+      <a class="xp-item" href="{{ .RelPermalink }}" {{ with $s }}data-xp-in="{{ . }}" hidden{{ end }}>
+        {{- with partial "cover-src.html" . }}<span class="xp-thumb"><img src="{{ . }}" alt="" loading="lazy"></span>
+        {{- else }}<svg class="xp-icon" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M26 2v10h10M10 22h20M10 28h20M10 34h14" stroke="currentColor" stroke-width="2" fill="none"/></svg>{{ end }}
+        <span class="xp-name">{{ .Title }}</span><span class="xp-kind">문서</span><span class="xp-date">{{ .Date.Format "2006-01-02" }}</span><span class="xp-cat">{{ with .Params.categories }}{{ index . 0 }}{{ end }}</span>
+      </a>
+      {{- end }}
+    </div>
+    <div class="xp-status" data-xp-status></div>
+  </div>
+</div>
+{{- with resources.Get "js/explorer.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}
+{{ end }}
