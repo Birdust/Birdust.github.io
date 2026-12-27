@@ -52,7 +52,7 @@ summaryLength = 40
   topUpdates = 5
 
   # 메인에 섹션으로 보여 줄 카테고리 (front matter의 categories 값과 같아야 한다)
-  categories = ["Dev", "Algorithm", "Troubleshooting", "Review", "Daily"]
+  categories = ["Troubleshooting", "Dev", "Basics", "Algorithm", "Review", "Daily"]
 
   # 사이드바 화면보호기(튕겨 다니는 로고). 이 블록을 지우면 숨겨진다.
   [params.screensaver]
