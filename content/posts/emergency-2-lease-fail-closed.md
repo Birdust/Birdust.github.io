@@ -17,9 +17,11 @@ cover: "/images/emergency-series/03-gateway-lease-timeline.svg"
 
 ## 1. 출발점: Fail-open이 아니라 Fail-closed여야 하는 이유
 
-장애 대응 설계에는 크게 두 가지 철학이 있습니다. 장애가 났을 때 **기존 동작이나 열어 둔 상태를 유지하는 Fail-open**과 **즉시 안전한 기본 상태로 되돌리는 Fail-closed**입니다.
+장애 대응 설계에는 크게 두 가지 철학이 있습니다. 장애가 났을 때 **이미 허용한 것을 그대로 두는 Fail-open**과 **바로 해제하는 Fail-closed**입니다.
 
 ![서버가 죽었을 때 Fail-open은 긴급 고정이 그대로 남아 교차 방향이 계속 기다리고 Fail-closed는 고정을 풀어 평소 신호 주기로 돌아가는 그림](/images/emergency-series/02a-fail-open-closed.svg)
+
+우선신호는 고정을 해제하면 신호등이 평소 주기로 돌아갑니다. 그래서 여기서는 Fail-closed가 고장 났을 때 안전한 상태로 가는 **Fail-safe**이기도 합니다.
 
 초기 우선신호 서버는 의도치 않게 Fail-open에 가깝게 동작하고 있었습니다. 교차로에 우선신호를 거는 과정은 차량 진입 시 고정 명령을 한 번 보내고 통과 뒤 해제 명령을 한 번 보내는 구조였는데 어떤 교차로를 잡고 있는지를 프로세스 메모리에만 가지고 있었습니다.
 
