@@ -1,7 +1,7 @@
 ---
 title: "끊기지 않는 배포 만들기 (3) 두 버전이 겹치는 동안 데이터 정합성 지키기"
 date: 2026-12-28T10:20:00+09:00
-draft: true
+draft: false
 categories: ["Troubleshooting"]
 series: ["끊기지 않는 배포 만들기"]
 tags: ["정합성", "멱등성", "SKIP LOCKED", "트랜잭션", "expand-contract", "PostgreSQL", "블루그린"]

@@ -1,7 +1,7 @@
 ---
 title: "끊기지 않는 배포 만들기 (2) 중단과 끊김 없는 서버 유지하기"
 date: 2026-12-28T10:10:00+09:00
-draft: true
+draft: false
 categories: ["Troubleshooting"]
 series: ["끊기지 않는 배포 만들기"]
 tags: ["Docker", "nginx", "블루그린", "무중단배포", "롤링", "카나리"]
