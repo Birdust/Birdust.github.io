@@ -1,6 +1,6 @@
 ---
 title: "google.com을 검색하면 생기는 일을 손끝에서부터 알아보기 (1) 키를 누르고 주소가 되기까지"
-date: 2026-12-17T21:00:00+09:00
+date: 2026-12-21T17:50:00+09:00
 draft: false
 aliases: ["/posts/what-happens-when-2-url/"]
 categories: ["Dev"]

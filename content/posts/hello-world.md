@@ -1,6 +1,6 @@
 ---
 title: "Hello, world"
-date: 2026-12-01T09:00:00+09:00
+date: 2026-12-15T11:54:00+09:00
 categories: ["Daily"]
 tags: ["example"]
 description: "블로그를 열었습니다."
