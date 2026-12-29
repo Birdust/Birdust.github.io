@@ -1,6 +1,6 @@
 ---
 title: "끊기지 않는 배포 만들기 (1) 병합하면 서버까지 자동으로 — CI/CD"
-date: 2026-12-28T10:00:00+09:00
+date: 2026-12-28T16:22:00+09:00
 draft: false
 categories: ["Troubleshooting"]
 series: ["끊기지 않는 배포 만들기"]

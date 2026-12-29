@@ -1,6 +1,6 @@
 ---
 title: "끊기지 않는 배포 만들기 (3) 두 버전이 겹치는 동안 데이터 정합성 지키기"
-date: 2026-12-28T10:20:00+09:00
+date: 2026-12-28T16:24:00+09:00
 draft: false
 categories: ["Troubleshooting"]
 series: ["끊기지 않는 배포 만들기"]

@@ -1,6 +1,6 @@
 ---
 title: "YOLO 논문 읽기 (2) Redmon의 YOLO 논문 세 편 다시 보기2"
-date: 2026-12-19T09:55:00+09:00
+date: 2026-12-22T18:06:00+09:00
 draft: false
 categories: ["Dev"]
 series: ["YOLO 논문 읽기"]

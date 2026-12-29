@@ -1,6 +1,6 @@
 ---
 title: "google.com을 검색하면 생기는 일을 손끝에서부터 알아보기 (2) 주소에서 HTML을 받아 오기까지"
-date: 2026-12-17T21:20:00+09:00
+date: 2026-12-22T11:55:00+09:00
 draft: false
 categories: ["Dev"]
 series: ["google.com을 검색하면 생기는 일을 손끝에서부터 알아보기"]
