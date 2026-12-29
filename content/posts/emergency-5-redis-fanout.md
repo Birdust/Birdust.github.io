@@ -1,6 +1,6 @@
 ---
 title: "교통 신호 실시간 제어 시스템 (5) Redis 실전 적용기"
-date: 2026-12-17T10:45:00+09:00
+date: 2026-12-29T16:05:00+09:00
 draft: false
 categories: ["Troubleshooting"]
 series: ["교통 신호 실시간 제어 시스템 ! 긴급차를 목적지로 빠르게 보내기"]
