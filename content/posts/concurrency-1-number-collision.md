@@ -1,9 +1,9 @@
 ---
-title: "동시성 바닥까지 긁어먹기 (1) 사라진 데이터 — MAX+1 번호 발급과 조용한 덮어쓰기"
+title: "동시성 문제 추적기 (1) 사라진 데이터 — MAX+1 번호 발급과 조용한 덮어쓰기"
 date: 2026-12-30T16:30:00+09:00
 draft: false
 categories: ["Troubleshooting"]
-series: ["동시성 바닥까지 긁어먹기"]
+series: ["동시성 문제 추적기"]
 tags: ["백엔드", "PostgreSQL", "동시성", "트랜잭션", "락"]
 description: "동시 40건 요청에서 7건만 저장되던 번호 발급 충돌과 ORM이 숨긴 유실을 찾은 기록"
 cover: "/images/concurrency-series/01-race-timeline.svg"
@@ -128,7 +128,7 @@ PostgreSQL의 **advisory lock**은 행이나 테이블이 아니라 애플리케
 
 ![A와 B는 약속한 키에서 줄을 서고 3번 행 수정은 기다리지 않고 바로 끝난다](/images/concurrency-series/04e-advisory-key.svg)
 
-대신 DB가 데이터를 지켜 주는 게 아니라 **모두가 같은 키를 잡기로 한 약속**이라서 이 키를 잡지 않고 쓰는 경로가 있으면 그 경로는 막지 못합니다.
+대신 DB가 강제하는 게 아니라 **모두가 같은 키를 잡기로 한 약속**이라서 이 키를 잡지 않고 쓰는 경로가 있으면 그 경로는 막지 못합니다.
 
 ### UNIQUE 제약과 재시도
 
